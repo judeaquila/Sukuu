@@ -1,31 +1,57 @@
-# Sukuu — The African Online School 🇬🇭
+# LearnSasa — The African Online School 🇬🇭
 
 A Skool-style online school platform where **creators** publish course content and
 market it for a fee, and **students** learn with access to a private community
 per course. Built for Ghana first, with cedis (GHS) pricing and payments through
 **Paystack** (card, MTN MoMo, Telecel Cash, AirtelTigo Money) — ready to scale
-across Africa (NGN supported).
+across Africa (NGN/USD supported).
+
+Formerly "Sukuu" — rebranded as **LearnSasa**.
 
 ## Stack
 
-- **Django 6** (Python 3.13) — server-rendered templates + Tailwind (CDN) UI
+- **Django 5.1+** (Python 3.13) — server-rendered templates + Tailwind (CDN) UI
 - **SQLite** in development → switch to PostgreSQL in production
-- **Paystack** hosted checkout + webhook (HMAC SHA512 verified)
+- **Paystack** hosted checkout + inline modal + webhook (HMAC SHA512 verified)
 
 ## Apps
 
 | App         | Purpose |
 |-------------|---------|
-| `accounts`  | Email-first users, Student/Creator roles, creator profiles |
-| `courses`   | Courses → modules → lessons (YouTube/Vimeo/MP4), pricing in GHS, enrollment, lesson progress |
+| `accounts`  | Email-first users, Student/Creator roles, creator profiles, testimonials |
+| `courses`   | Courses → modules → lessons (YouTube/Vimeo/MP4 video, audio, downloadable materials), pricing in GHS/NGN/USD, enrollment, lesson progress, reviews, coupons, promo pricing |
 | `community` | Private community per course: posts, replies, likes, creator pins |
-| `payments`  | Paystack init/verify/webhook, `Transaction` ledger, platform commission split, withdrawals |
+| `payments`  | Paystack init/verify/webhook, `Transaction` ledger, platform commission split, withdrawals, payout accounts (Mobile Money / bank), coupons |
+| `console`   | Staff-only admin console: KPIs & charts, sales management, testimonial & review moderation, Excel-style exports, confirm-modal CRUD |
 
 ## Business model
 
 Platform takes a commission (`PLATFORM_COMMISSION_PERCENT`, default **10%**) of every
 paid course sale. The creator's earnings and the platform's fee are recorded on each
-`Transaction` and visible in the creator studio dashboard.
+`Transaction` and visible in the creator studio dashboard. A minimum payout threshold
+(`PLATFORM_MIN_PAYOUT`, default **50**) applies to creator withdrawals.
+
+## Key features
+
+- **Email-first authentication** — no usernames; users sign in with email + password
+- **Dual roles**: Students buy & learn; Creators sell courses
+- **Creator profiles** — headline, bio, avatar, website; public creator storefront page
+- **Course marketplace** — searchable, filterable catalogue (by category), paginated, with approved testimonials on the landing page
+- **Course catalog** — 13 categories (Business, Tech, Design, Marketing, Agriculture, Fashion, Arts, Finance, Health, Education, Trades, Languages, Cooking) and 3 levels (Beginner/Intermediate/Advanced)
+- **Free & paid courses** — set price to `0` for free; compare-at ("original") pricing with auto-calculated promo percentage for strikes-through sales
+- **Curriculum builder** — Courses → Modules → Lessons; lessons support YouTube/Vimeo/MP4 video, audio files, and downloadable materials (PDF, DOC, ZIP, images, etc.)
+- **Lesson progress tracking** — students mark lessons complete; progress grouped on "My Learning"
+- **Course reviews** — 1–5 star ratings + written review, one per enrolled student; creators can feature (pin) reviews
+- **Private community** — one community per course (enrolled students + creator only): posts, comments, likes, creator pins
+- **Testimonials** — user-submitted quotes with staff moderation (pending/approved/rejected)
+- **Coupons** — percent-off or fixed-amount-off, per-course or platform-wide, max redemptions, expiry dates
+- **Paystack payments** — hosted checkout & inline modal; card or Mobile Money; guest checkout prompts signup first
+- **Dual verification** — callback verification + webhook (`charge.success`), both HMAC-SHA512 verified and idempotent (access granted exactly once)
+- **Transaction ledger** — every sale recorded with amount, discount, platform fee, creator earnings, payment channel
+- **Creator payouts** — payout accounts (Mobile Money or bank, with Paystack account-name resolution), withdrawal requests, balance tracking (earnings minus locked/paid withdrawals)
+- **Staff console** — platform KPIs, weekly/monthly charts, sales & transaction management, testimonial moderation, review featuring/deletion
+- **SEO** — sitemap.xml (published courses + static pages), robots.txt
+- **Privacy & Terms** pages included
 
 ## Quick start
 
@@ -51,7 +77,7 @@ Demo logins (password `pass1234`):
 
 - Creator: `kojo@creator.gh`, `ama@creator.gh`
 - Student: `kwame@student.gh`
-- Admin (`/admin`): `admin@sukuu.gh` / `admin123`
+- Admin (`/admin`): `admin@learnsasa.gh` / `admin123`
 
 ## Payment flow (how it works)
 
@@ -85,8 +111,13 @@ Enrollment unlocks automatically on success; the transaction lands in
 | `DJANGO_DEBUG` | `False` in production |
 | `PAYSTACK_SECRET_KEY` | `sk_test_…` / `sk_live_…` |
 | `PAYSTACK_PUBLIC_KEY` | `pk_test_…` / `pk_live_…` |
-| `PLATFORM_CURRENCY` | `GHS` (default) or `NGN` |
+| `PLATFORM_CURRENCY` | `GHS` (default), `NGN`, or `USD` |
 | `PLATFORM_COMMISSION_PERCENT` | Default `10` |
+| `PLATFORM_MIN_PAYOUT` | Minimum creator withdrawal, default `50` |
+| `DEFAULT_FROM_EMAIL` | Default `LearnSasa <hello@learnsasa.com>` |
+| `EMAIL_BACKEND` | Console backend in dev; SMTP backend for production |
+
+Copy `.env.example` to `.env` and fill in your real values.
 
 ## Production checklist
 

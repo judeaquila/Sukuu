@@ -4,6 +4,9 @@ Creators own their dashboard; students see a classroom-style learning area.
 All money movement goes through `payments.paystack`.
 """
 
+import calendar
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -45,6 +48,8 @@ def home(request):
 
     paginator = Paginator(courses, PAGE_SIZE)
     page_obj = paginator.get_page(request.GET.get("page"))
+    from accounts.models import Testimonial
+
     return render(
         request,
         "courses/home.html",
@@ -57,6 +62,10 @@ def home(request):
                 {"value": value, "label": label}
                 for value, label in Course.Category.choices
             ],
+            "testimonials": (
+                Testimonial.objects.filter(status=Testimonial.Status.APPROVED)
+                .select_related("user")[:6]
+            ),
         },
     )
 
@@ -336,11 +345,67 @@ def _own_course(user, slug):
 
 @login_required
 def dashboard(request):
-    """Creator home: their courses, sales stats, earnings and student reviews."""
-    courses = request.user.courses.all().order_by("-created")
-    txs = Transaction.objects.filter(course__in=courses, status=Transaction.Status.SUCCESS)
+    """Creator home: courses, sales stats, earnings, analytics and reviews."""
+    courses = list(request.user.courses.all().order_by("-created"))
+    txs = list(
+        Transaction.objects.filter(
+            course__in=courses, status=Transaction.Status.SUCCESS
+        ).select_related("course")
+    )
     gross_minor = sum(t.amount_minor for t in txs)
     fees_minor = sum(t.platform_fee_minor for t in txs)
+    enrollments = list(
+        Enrollment.objects.filter(course__in=courses, is_active=True)
+    )
+
+    # ------------------------------------------------------------------
+    # Analytics: the last six calendar months, bucketed in local time.
+    # ------------------------------------------------------------------
+    today = timezone.localdate()
+    months = []
+    for offset in range(5, -1, -1):
+        month_index = today.month - 1 - offset
+        year = today.year + month_index // 12
+        month = month_index % 12 + 1
+        months.append((year, month))
+    keys = [f"{year:04d}-{month:02d}" for year, month in months]
+    labels = [f"{calendar.month_abbr[month]} {str(year)[2:]}" for year, month in months]
+
+    gross_by_month = {key: 0 for key in keys}
+    earnings_by_month = {key: 0 for key in keys}
+    students_by_month = {key: 0 for key in keys}
+
+    def month_key(dt):
+        local = timezone.localtime(dt) if timezone.is_aware(dt) else dt
+        return local.strftime("%Y-%m")
+
+    for tx in txs:
+        key = month_key(tx.created)
+        if key in gross_by_month:
+            gross_by_month[key] += tx.amount_minor
+            earnings_by_month[key] += tx.amount_minor - tx.platform_fee_minor
+    for enrollment in enrollments:
+        key = month_key(enrollment.created)
+        if key in students_by_month:
+            students_by_month[key] += 1
+
+    # Top courses by creator earnings, all time (up to five).
+    per_course = {}
+    for tx in txs:
+        per_course[tx.course_id] = per_course.get(tx.course_id, 0) + (
+            tx.amount_minor - tx.platform_fee_minor
+        )
+    top = sorted(per_course.items(), key=lambda item: item[1], reverse=True)[:5]
+    titles = {course.id: course.title for course in courses}
+    analytics = {
+        "labels": labels,
+        "gross": [round(gross_by_month[key] / 100, 2) for key in keys],
+        "earnings": [round(earnings_by_month[key] / 100, 2) for key in keys],
+        "students": [students_by_month[key] for key in keys],
+        "top_labels": [titles.get(course_id, f"Course #{course_id}") for course_id, _ in top],
+        "top_values": [round(value / 100, 2) for _, value in top],
+        "currency": settings.CURRENCY_SYMBOL,
+    }
 
     review_stats = Review.objects.filter(course__creator=request.user).aggregate(
         avg=Avg("rating"), count=Count("id")
@@ -355,7 +420,7 @@ def dashboard(request):
         "courses/dashboard.html",
         {
             "courses": courses,
-            "total_students": Enrollment.objects.filter(course__in=courses, is_active=True).count(),
+            "total_students": len(enrollments),
             "gross_minor": gross_minor,
             "fees_minor": fees_minor,
             "earnings_minor": gross_minor - fees_minor,
@@ -363,6 +428,7 @@ def dashboard(request):
             "latest_reviews": latest_reviews,
             "review_avg": (round(review_stats["avg"], 1) if review_stats["count"] else None),
             "review_count": review_stats["count"],
+            "analytics": analytics,
         },
     )
 

@@ -1,0 +1,35 @@
+<template>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:linear-gradient(135deg,#1366B2 0%,#0D4E8C 100%); font-family:Inter,system-ui,sans-serif; color:#fff; }
+  .cta-wrap { position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); display:flex; gap:20px; justify-content:center; align-items:center; }
+  .btn { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:22px; border-radius:14px; padding:16px 40px; cursor:pointer; border:none; }
+  .btn.gold { background:#FCD116; color:#111827; }
+  .btn.outline { background:transparent; color:#fff; border:2px solid rgba(255,255,255,0.55); }
+  #namewrap { position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); text-align:center; }
+  #name { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:110px; line-height:1.04; letter-spacing:-0.02em; }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:800;src:url('assets/fonts/Baloo2_800.ttf') format('truetype'); }
+  @font-face { font-family:'Inter';font-style:normal;font-weight:800;src:url('assets/fonts/Inter_800.ttf') format('truetype'); }
+  .clip { position:absolute; }
+</style>
+<div id="root" data-composition-id="scene-5-outro">
+  <div class="clip" id="cta-wrap" data-start="0" data-duration="3">
+    <button class="btn gold" id="btnLearn">Start Learning</button>
+    <button class="btn outline" id="btnCreate">Become a Creator</button>
+  </div>
+  <div class="clip" id="namewrap" data-start="2.6" data-duration="2.4">
+    <div id="name">LearnSasa</div>
+  </div>
+</div>
+<script>
+window.__timelines["scene-5-outro"]=(function(){
+  const tl=gsap.timeline({paused:true});
+  tl.set("#btnLearn",{opacity:0,y:22});
+  tl.set("#btnCreate",{opacity:0,y:22});
+  tl.set("#name",{opacity:0,y:26,scale:0.92});
+  tl.to("#btnLearn",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0);
+  tl.to("#btnCreate",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0);
+  tl.to("#name",{duration:0.85,opacity:1,y:0,scale:1,ease:"power3.out"},2.6);
+  return tl;
+})();
+</script>
+</template>

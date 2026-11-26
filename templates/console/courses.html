@@ -1,0 +1,78 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Courses{% endblock %}
+{% block page_title %}Courses ({{ course_list|length }}){% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+  <form method="get" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title or creator…"
+           class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand sm:w-64 sm:flex-none">
+    <select name="status" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand sm:flex-none">
+      <option value="">All statuses</option>
+      <option value="published" {% if status == 'published' %}selected{% endif %}>Published</option>
+      <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+    </select>
+    <button class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Filter</button>
+    {% if q or status %}<a href="{% url 'console:courses' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
+  </form>
+  <button onclick="exportTable('data-table', 'learnsasa-courses')"
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+  <table id="data-table" class="rwd-table min-w-full divide-y divide-gray-100 text-sm">
+    <thead class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-500">
+      <tr>
+        <th class="px-4 py-3">Course</th>
+        <th class="px-4 py-3">Creator</th>
+        <th class="px-4 py-3">Category</th>
+        <th class="px-4 py-3">Price</th>
+        <th class="px-4 py-3">Students</th>
+        <th class="px-4 py-3">Rating</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="no-export px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for c in course_list %}
+        <tr class="hover:bg-gray-50/60">
+          <td class="px-4 py-3" data-label="Course">
+            <a href="{% url 'courses:course_detail' c.slug %}" class="font-semibold text-gray-800 hover:text-brand">{{ c.title|truncatechars:45 }}</a>
+            <p class="text-xs text-gray-400">Created {{ c.created|date:"d M Y" }}</p>
+          </td>
+          <td class="px-4 py-3" data-label="Creator">
+            <p class="font-medium text-gray-700">{{ c.creator.full_name|default:c.creator.email }}</p>
+            <p class="break-all text-xs text-gray-400">{{ c.creator.email }}</p>
+          </td>
+          <td class="px-4 py-3 text-gray-600" data-label="Category">{{ c.get_category_display|truncatechars:24 }}</td>
+          <td class="px-4 py-3 font-semibold" data-label="Price">{{ c.price|ghs }}</td>
+          <td class="px-4 py-3" data-label="Students">{{ c.students|intcomma }}</td>
+          <td class="px-4 py-3" data-label="Rating">
+            {% if c.rating %}<span class="text-gold">{{ c.rating|star_string }}</span> <span class="text-gray-500">{{ c.rating|floatformat:1 }}</span>
+            {% else %}<span class="text-gray-300">—</span>{% endif %}
+          </td>
+          <td class="px-4 py-3" data-label="Status">
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold {% if c.status == 'published' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">{{ c.status|capfirst }}</span>
+          </td>
+          <td class="no-export px-4 py-3" data-label="">
+            <div class="flex flex-wrap gap-2 md:justify-end">
+              {% if c.status == 'published' %}
+                <button onclick="askConfirm('Unpublish this course?', `“{{ c.title|escapejs }}” will be hidden from the marketplace. Enrolled students keep access.`, '{% url 'console:course_set_status' c.id %}', [{name:'to', value:'draft'}])"
+                        class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">Unpublish</button>
+              {% else %}
+                <button onclick="askConfirm('Publish this course?', `“{{ c.title|escapejs }}” will go live on the marketplace immediately.`, '{% url 'console:course_set_status' c.id %}', [{name:'to', value:'published'}])"
+                        class="rounded-lg border border-green-500/50 px-2.5 py-1 text-xs font-semibold text-green-700 hover:bg-green-50">Publish</button>
+              {% endif %}
+              <button onclick="askConfirm('Delete course permanently?', `This deletes “{{ c.title|escapejs }}” with all modules, lessons, materials, enrollments and sales records. There is no undo.`, '{% url 'console:course_delete' c.id %}', [], true)"
+                      class="rounded-lg border border-ghred/40 px-2.5 py-1 text-xs font-semibold text-ghred hover:bg-ghred/5">Delete</button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="px-4 py-10 text-center text-sm text-gray-400">No courses match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

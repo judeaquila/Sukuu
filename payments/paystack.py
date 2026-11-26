@@ -182,6 +182,7 @@ class PaystackAPI:
             "amount": amount_minor,
             "recipient": recipient_code,
             "reason": reason or "Creator payout",
+            "currency": settings.CURRENCY,
         }
         if reference:
             payload["reference"] = reference

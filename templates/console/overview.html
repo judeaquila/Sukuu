@@ -1,0 +1,157 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block page_title %}Platform overview{% endblock %}
+
+{% block content %}
+<!-- KPI cards -->
+<div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Users</p>
+    <p class="mt-1 text-2xl font-extrabold text-gray-900">{{ users.total|intcomma }}</p>
+    <p class="mt-1 text-xs text-gray-500">{{ users.students }} students · {{ users.creators }} creators</p>
+    <p class="mt-1 text-xs font-semibold text-green-600">+{{ users.new30 }} in 30 days</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Courses</p>
+    <p class="mt-1 text-2xl font-extrabold text-gray-900">{{ courses.total|intcomma }}</p>
+    <p class="mt-1 text-xs text-gray-500">{{ courses.published }} published</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Active enrollments</p>
+    <p class="mt-1 text-2xl font-extrabold text-gray-900">{{ enrollments_active|intcomma }}</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Gross sales</p>
+    <p class="mt-1 text-2xl font-extrabold text-gray-900">{{ sales.gross|pesewas }}</p>
+    <p class="mt-1 text-xs text-gray-500">{{ sales.count|intcomma }} transactions</p>
+    <p class="mt-1 text-xs font-semibold text-brand">+{{ month_sales.gross|pesewas }} this month</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Platform earnings</p>
+    <p class="mt-1 text-2xl font-extrabold text-brand">{{ sales.fees|pesewas }}</p>
+    <p class="mt-1 text-xs text-gray-500">commission on successful sales</p>
+  </div>
+  <div class="rounded-2xl border border-gold/50 bg-gold/10 p-4 shadow-sm">
+    <p class="text-xs font-semibold uppercase tracking-wide text-yellow-700">Payouts awaiting action</p>
+    <p class="mt-1 text-2xl font-extrabold text-gray-900">{{ payout_stats.requested_c }}</p>
+    <p class="mt-1 text-xs text-gray-600">{{ payout_stats.requested_v|pesewas }} requested · {{ payout_stats.processing_c }} processing</p>
+    <a href="{% url 'console:payouts' %}?status=requested" class="mt-2 inline-block rounded-lg bg-gold px-3 py-1.5 text-xs font-bold text-gray-900 hover:bg-gold-dark">Review now →</a>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="mt-6 grid gap-4 lg:grid-cols-2">
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <h2 class="font-bold text-gray-900">Revenue — last 6 months</h2>
+    {{ revenue_json|json_script:"rev-data" }}
+    <div class="mt-3 h-64"><canvas id="revenueChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <h2 class="font-bold text-gray-900">New signups — last 12 weeks</h2>
+    {{ signup_json|json_script:"signup-data" }}
+    <div class="mt-3 h-64"><canvas id="signupChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <h2 class="font-bold text-gray-900">Sales by category</h2>
+    {{ category_json|json_script:"cat-data" }}
+    <div class="mt-3 h-64"><canvas id="categoryChart"></canvas></div>
+  </div>
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <h2 class="font-bold text-gray-900">Top courses by revenue</h2>
+    <div class="mt-3 space-y-3">
+      {% for row in top_courses %}
+        <div>
+          <div class="flex items-baseline justify-between gap-2 text-sm">
+            <span class="truncate font-semibold text-gray-700">{{ row.course__title }}</span>
+            <span class="shrink-0 font-bold text-brand">{{ row.v|pesewas }}</span>
+          </div>
+          <div class="mt-1 h-2 overflow-hidden rounded-full bg-gray-100">
+            {% widthratio row.v top_courses.0.v 100 as pct %}
+            <div class="h-2 rounded-full bg-brand" style="width: {% if pct %}{{ pct }}{% else %}0{% endif %}%"></div>
+          </div>
+          <p class="mt-0.5 text-xs text-gray-400">{{ row.n|intcomma }} sale{{ row.n|pluralize }}</p>
+        </div>
+      {% empty %}
+        <p class="text-sm text-gray-400">No successful sales yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent activity -->
+<div class="mt-6 grid gap-4 lg:grid-cols-2">
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between">
+      <h2 class="font-bold text-gray-900">Latest transactions</h2>
+      <a href="{% url 'console:sales' %}" class="text-sm font-semibold text-brand hover:underline">View all →</a>
+    </div>
+    <ul class="mt-3 divide-y divide-gray-100 text-sm">
+      {% for t in recent_transactions %}
+        <li class="flex items-center justify-between gap-3 py-2">
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-gray-800">{{ t.course.title }}</p>
+            <p class="truncate text-xs text-gray-400">{{ t.email }} · {{ t.created|date:"d M, H:i" }}</p>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="font-bold">{{ t.amount|ghs }}</p>
+            <p class="text-xs {% if t.status == 'success' %}text-green-600{% elif t.status == 'pending' %}text-yellow-600{% else %}text-gray-400{% endif %}">{{ t.status }}</p>
+          </div>
+        </li>
+      {% empty %}
+        <li class="py-3 text-sm text-gray-400">No transactions yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="rounded-2xl bg-white p-5 shadow-sm">
+    <div class="flex items-center justify-between">
+      <h2 class="font-bold text-gray-900">Oldest pending payout requests</h2>
+      <a href="{% url 'console:payouts' %}" class="text-sm font-semibold text-brand hover:underline">Manage →</a>
+    </div>
+    <ul class="mt-3 divide-y divide-gray-100 text-sm">
+      {% for w in pending_payouts %}
+        <li class="flex items-center justify-between gap-3 py-2">
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-gray-800">{{ w.user.full_name|default:w.user.email }}</p>
+            <p class="truncate text-xs text-gray-400">{{ w.provider_name }} ····{{ w.account_number|slice:"-4:" }} · waiting {{ w.created|timesince }}</p>
+          </div>
+          <p class="shrink-0 font-bold text-gray-900">{{ w.amount|ghs }}</p>
+        </li>
+      {% empty %}
+        <li class="py-3 text-sm text-gray-400">Nothing pending — payouts are all settled. 🎉</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rev = JSON.parse(document.getElementById('rev-data').textContent);
+  const signup = JSON.parse(document.getElementById('signup-data').textContent);
+  const cat = JSON.parse(document.getElementById('cat-data').textContent);
+  const brand = '#1366B2', light = '#2F8FDE', gold = '#FCD116';
+
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: { labels: rev.labels, datasets: [{ label: 'Revenue (GHS)', data: rev.values,
+      backgroundColor: brand, borderRadius: 6 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+  });
+
+  new Chart(document.getElementById('signupChart'), {
+    type: 'line',
+    data: { labels: signup.labels, datasets: [{ label: 'Signups', data: signup.values,
+      borderColor: brand, backgroundColor: 'rgba(47,143,222,.15)', fill: true, tension: .35 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: { labels: cat.labels, datasets: [{ data: cat.values,
+      backgroundColor: ['#1366B2', '#2F8FDE', '#FCD116', '#0D4E8C', '#9CC3EA', '#CE1126', '#67B2E4', '#E5B90A'] }] },
+    options: { plugins: { legend: { position: 'right' } } },
+  });
+</script>
+{% endblock %}

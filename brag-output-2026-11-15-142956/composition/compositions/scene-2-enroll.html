@@ -1,0 +1,36 @@
+<template>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:#F3F4F6; font-family:Inter,system-ui,sans-serif; }
+  .card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(0.96); width:900px; max-w:900px; background:#fff; border:1px solid #E5E7EB; border-radius:24px; padding:48px 56px; box-shadow:0 24px 48px -12px rgba(19,102,178,0.12); text-align:center; }
+  .kicker { display:inline-block; font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:700; font-size:15px; letter-spacing:0.14em; text-transform:uppercase; color:#1366B2; background:#EAF3FB; border:1px solid #BDE3FE; border-radius:999px; padding:6px 16px; margin-bottom:18px; }
+  h2 { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:44px; color:#111827; margin:0 0 14px 0; line-height:1.15; }
+  p { font-family:Inter,'Inter',sans-serif; font-weight:500; font-size:21px; color:#4B5563; margin:0 0 10px 0; line-height:1.5; }
+  .small { font-size:16px; color:#6B7280; font-weight:400; }
+  .clip { position:absolute; }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:700;src:url('assets/fonts/Baloo2_700.ttf') format('truetype'); }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:800;src:url('assets/fonts/Baloo2_800.ttf') format('truetype'); }
+  @font-face { font-family:'Inter';font-style:normal;font-weight:500;src:url('assets/fonts/Inter_500.ttf') format('truetype'); }
+</style>
+<div id="root" data-composition-id="scene-2-enroll">
+  <div class="clip" id="card" data-start="0" data-duration="4">
+    <div class="kicker">GHS pricing · Paystack checkout</div>
+    <h2 id="enroll">Enroll Now</h2>
+    <p id="sub1" class="small">Secure checkout via Paystack</p>
+    <p id="sub2" class="small">Pay with card or Mobile Money — MTN, Telecel, AirtelTigo</p>
+  </div>
+</div>
+<script>
+window.__timelines["scene-2-enroll"]=(function(){
+  const tl=gsap.timeline({paused:true});
+  tl.set("#card",{opacity:0,scale:0.9,y:24});
+  tl.set("#enroll",{opacity:0,y:14});
+  tl.set("#sub1",{opacity:0,y:10});
+  tl.set("#sub2",{opacity:0,y:10});
+  tl.to("#card",{duration:0.9,opacity:1,scale:1,y:0,ease:"power3.out"},0);
+  tl.to("#enroll",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.25);
+  tl.to("#sub1",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.55);
+  tl.to("#sub2",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.8);
+  return tl;
+})();
+</script>
+</template>

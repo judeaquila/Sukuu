@@ -1,19 +1,48 @@
 {% extends "base.html" %}
 {% load extras %}
-{% block title %}{{ creator.full_name|default:creator.email }} — LearnSasa{% endblock %}
+
+{% block title %}{{ creator.full_name|default:creator.email }} | LearnSasa Instructor Profile{% endblock %}
+
+{% block meta_description %}{% if creator.creator_profile.headline %}{{ creator.creator_profile.headline }}{% elif creator.creator_profile.bio %}{{ creator.creator_profile.bio|truncatechars:160 }}{% else %}Explore expert-led courses by {{ creator.full_name|default:creator.email }} on LearnSasa.{% endif %}{% endblock %}
+
+{% block og_title %}{{ creator.full_name|default:creator.email }} — Instructor on LearnSasa{% endblock %}
+{% block og_description %}{% if creator.creator_profile.headline %}{{ creator.creator_profile.headline }}{% else %}Explore expert-led courses and community access taught by {{ creator.full_name|default:creator.email }}.{% endif %}{% endblock %}
+{% block og_image %}{% if creator.creator_profile.avatar %}{{ request.scheme }}://{{ request.get_host }}{{ creator.creator_profile.avatar.url }}{% elif creator.avatar_url %}{{ creator.avatar_url }}{% endif %}{% endblock %}
+
+{% block meta %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "{{ creator.full_name|default:creator.email|escapejs }}",
+  "jobTitle": "{{ creator.creator_profile.headline|default:'Online Course Creator'|escapejs }}",
+  "description": "{{ creator.creator_profile.bio|default:''|escapejs }}",
+  "url": "{{ request.build_absolute_uri }}",
+  "worksFor": {
+    "@type": "EducationalOrganization",
+    "name": "LearnSasa"
+  }
+}
+</script>
+{% endblock %}
+
 {% block content %}
+
+<a href="{% url 'home' %}#courses" class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+  <span aria-hidden="true">←</span><span>Back to courses</span>
+</a>
 
 <section class="rounded-3xl bg-brand px-6 py-10 text-center text-white md:px-12">
   {% if creator.creator_profile.avatar %}
-    <img src="{{ creator.creator_profile.avatar.url }}" alt=""
-         class="mx-auto mb-4 h-20 w-20 rounded-full border-4 border-white/30 object-cover">
+    <img src="{{ creator.creator_profile.avatar.url }}" alt="{{ creator.full_name }}"
+         class="mx-auto mb-4 h-20 w-20 rounded-full border-4 border-white/30 object-cover shadow-md">
   {% endif %}
   <h1 class="text-3xl font-extrabold">{{ creator.full_name|default:creator.email }}</h1>
   {% if creator.creator_profile.headline %}
-    <p class="mt-2 text-brand-50/90">{{ creator.creator_profile.headline }}</p>
+    <p class="mt-2 text-brand-50/90 font-medium">{{ creator.creator_profile.headline }}</p>
   {% endif %}
   {% if creator.creator_profile.bio %}
-    <p class="mx-auto mt-3 max-w-2xl text-sm text-white/80">{{ creator.creator_profile.bio }}</p>
+    <p class="mx-auto mt-3 max-w-2xl text-sm text-white/80 leading-relaxed">{{ creator.creator_profile.bio }}</p>
   {% endif %}
 </section>
 

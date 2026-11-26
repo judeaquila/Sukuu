@@ -1,0 +1,66 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Sales{% endblock %}
+{% block page_title %}Sales &amp; transactions{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+  <form method="get" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+    <input type="search" name="q" value="{{ q }}" placeholder="Reference, email or course…"
+           class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand sm:w-64 sm:flex-none">
+    <select name="status" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand sm:flex-none">
+      <option value="">All statuses</option>
+      <option value="success" {% if status == 'success' %}selected{% endif %}>Success</option>
+      <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="failed" {% if status == 'failed' %}selected{% endif %}>Failed</option>
+      <option value="abandoned" {% if status == 'abandoned' %}selected{% endif %}>Abandoned</option>
+    </select>
+    <button class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Filter</button>
+    {% if q or status %}<a href="{% url 'console:sales' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
+  </form>
+  <button onclick="exportTable('data-table', 'learnsasa-sales')"
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+  <table id="data-table" class="rwd-table min-w-full divide-y divide-gray-100 text-sm">
+    <thead class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-500">
+      <tr>
+        <th class="px-4 py-3">Date</th>
+        <th class="px-4 py-3">Reference</th>
+        <th class="px-4 py-3">Course</th>
+        <th class="px-4 py-3">Payer</th>
+        <th class="px-4 py-3">Amount</th>
+        <th class="px-4 py-3">Coupon saving</th>
+        <th class="px-4 py-3">Channel</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3">Our fee</th>
+        <th class="px-4 py-3">Creator earns</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for t in transactions %}
+        <tr class="hover:bg-gray-50/60">
+          <td class="px-4 py-3 whitespace-nowrap text-gray-500" data-label="Date">{{ t.created|date:"d M Y, H:i" }}</td>
+          <td class="px-4 py-3 font-mono text-xs text-gray-600" data-label="Reference"><span class="break-all">{{ t.reference }}</span></td>
+          <td class="px-4 py-3 font-medium text-gray-800" data-label="Course"><span class="break-words md:block md:max-w-[220px] md:truncate">{{ t.course.title }}</span></td>
+          <td class="px-4 py-3 text-gray-600" data-label="Payer"><span class="break-all">{{ t.user.email|default:t.email }}</span></td>
+          <td class="px-4 py-3 font-bold text-gray-900" data-label="Amount">{{ t.amount|ghs }}</td>
+          <td class="px-4 py-3 text-gray-500" data-label="Coupon saving">{% if t.discount_minor %}−{{ t.discount_minor|pesewas }}{% else %}—{% endif %}</td>
+          <td class="px-4 py-3 text-gray-500" data-label="Channel">{{ t.payment_channel|default:"—" }}</td>
+          <td class="px-4 py-3" data-label="Status">
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold
+              {% if t.status == 'success' %}bg-green-100 text-green-700
+              {% elif t.status == 'pending' %}bg-gold/20 text-yellow-700
+              {% else %}bg-gray-100 text-gray-500{% endif %}">{{ t.status|capfirst }}</span>
+          </td>
+          <td class="px-4 py-3 text-brand font-semibold" data-label="Our fee">{{ t.platform_fee|ghs }}</td>
+          <td class="px-4 py-3 font-semibold text-gray-700" data-label="Creator earns">{{ t.creator_earnings|ghs }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="10" class="px-4 py-10 text-center text-sm text-gray-400">No transactions match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

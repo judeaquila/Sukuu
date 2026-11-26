@@ -7,8 +7,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from courses.models import Enrollment
-from .forms import CreatorProfileForm, SignUpForm, UserProfileForm
-from .models import CreatorProfile, User
+from .forms import CreatorProfileForm, SignUpForm, TestimonialForm, UserProfileForm
+from .models import CreatorProfile, Testimonial, User
 
 
 class EmailAuthenticationForm(forms.Form):
@@ -148,8 +148,56 @@ def profile_edit(request):
     context = {
         "user_form": user_form,
         "creator_form": creator_form,
+        # Creators get the Studio sidebar; learners keep the marketplace chrome.
+        "layout": "creator/base.html" if user.is_creator else "base.html",
     }
     return render(request, "accounts/profile_edit.html", context)
+
+
+@login_required
+def testimonial(request):
+    """Submit or update a testimonial for the landing page.
+
+    One per user: pending/approved testimonials are shown read-only (with a
+    note that they're being reviewed / live); rejected ones can be edited and
+    resubmitted for another review.
+    """
+    existing = getattr(request.user, "testimonial", None)
+    editable = existing is None or existing.status == Testimonial.Status.REJECTED
+
+    if request.method == "POST":
+        if not editable:
+            messages.info(
+                request,
+                "Your testimonial is awaiting review. You can edit it once it has been reviewed."
+                if existing.status == Testimonial.Status.PENDING
+                else "Your testimonial is live on the landing page.",
+            )
+            return redirect("accounts:testimonial")
+        form = TestimonialForm(request.POST, instance=existing)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.user = request.user
+            obj.status = Testimonial.Status.PENDING
+            obj.staff_note = ""
+            obj.save()
+            messages.success(
+                request, "Thank you! Your testimonial was submitted and will appear after review."
+            )
+            return redirect("accounts:testimonial")
+    else:
+        form = TestimonialForm(instance=existing)
+
+    return render(
+        request,
+        "accounts/testimonial.html",
+        {
+            "form": form,
+            "testimonial": existing,
+            "editable": editable,
+            "layout": "creator/base.html" if request.user.is_creator else "base.html",
+        },
+    )
 
 
 def creator_public(request, username):

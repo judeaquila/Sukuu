@@ -1,0 +1,32 @@
+<template>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:#FFFFFF; font-family:Inter,system-ui,sans-serif; }
+  .wrap { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); text-align:center; }
+  .kicker { display:inline-block; font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:700; font-size:15px; letter-spacing:0.14em; text-transform:uppercase; color:#1366B2; background:#EAF3FB; border:1px solid #BDE3FE; border-radius:999px; padding:6px 16px; margin-bottom:16px; }
+  h2 { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:52px; color:#111827; margin:0 0 16px 0; line-height:1.12; }
+  p { font-family:Inter,'Inter',sans-serif; font-weight:500; font-size:22px; color:#4B5563; margin:0; line-height:1.55; max-width:1100px; }
+  .clip { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:700;src:url('assets/fonts/Baloo2_700.ttf') format('truetype'); }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:800;src:url('assets/fonts/Baloo2_800.ttf') format('truetype'); }
+  @font-face { font-family:'Inter';font-style:normal;font-weight:500;src:url('assets/fonts/Inter_500.ttf') format('truetype'); }
+</style>
+<div id="root" data-composition-id="scene-3-community">
+  <div class="clip" id="wrap" data-start="0" data-duration="4">
+    <div class="kicker">Private course communities</div>
+    <h2 id="head">Private course communities</h2>
+    <p id="body">Ask questions and discuss lessons with other students inside every course — not just passive videos.</p>
+  </div>
+</div>
+<script>
+window.__timelines["scene-3-community"]=(function(){
+  const tl=gsap.timeline({paused:true});
+  tl.set("#wrap",{opacity:0,y:24});
+  tl.set("#head",{opacity:0,y:14});
+  tl.set("#body",{opacity:0,y:10});
+  tl.to("#wrap",{duration:0.9,opacity:1,y:0,ease:"power3.out"},0);
+  tl.to("#head",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.25);
+  tl.to("#body",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.6);
+  return tl;
+})();
+</script>
+</template>

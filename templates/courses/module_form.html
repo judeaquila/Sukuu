@@ -1,7 +1,11 @@
-{% extends "base.html" %}
+{% extends "creator/base.html" %}
 {% block title %}{{ title|default:"Add a Module" }} — {{ course.title }}{% endblock %}
+{% block page_title %}{% if module %}Edit module{% else %}New module{% endif %}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-xl">
+  <a href="{% url 'courses:course_manage' course.slug %}" class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+    <span aria-hidden="true">←</span><span>Back to course manager</span>
+  </a>
   <h1 class="text-2xl font-extrabold">{% if module %}Edit Module{% else %}Add a Module{% endif %} — “{{ course.title }}”</h1>
   <p class="mt-1 text-sm text-gray-500">Modules group related lessons (e.g. “Week 1: Foundations”).</p>
   <form method="post" class="mt-6 space-y-4 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">

@@ -1,14 +1,14 @@
-{% extends "base.html" %}
+{% extends "creator/base.html" %}
 {% load extras %}
 {% block title %}Creator Studio - LearnSasa{% endblock %}
-{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block page_title %}Overview{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
     <h1 class="mt-1 text-2xl font-extrabold">Creator Studio</h1>
     <p class="mt-1 text-sm text-gray-500">Your courses, students and earnings - all in one place.</p>
   </div>
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <a href="{% url 'payments:coupons' %}" class="rounded-xl border border-gray-200 bg-white px-4 py-2.5 font-semibold text-gray-700 hover:bg-gray-50">🎟️ Coupons</a>
     <a href="{% url 'courses:course_create' %}" class="rounded-xl bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">+ New Course</a>
   </div>
@@ -51,6 +51,53 @@
   </div>
 </div>
 
+<!-- Analytics -->
+<div class="mt-10 flex flex-wrap items-end justify-between gap-2">
+  <div>
+    <h2 class="text-lg font-bold">📈 Analytics</h2>
+    <p class="text-sm text-gray-500">How your school is growing over the last 6 months.</p>
+  </div>
+  <p class="text-xs font-medium text-gray-400">Updated live from your sales &amp; enrollments</p>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:col-span-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-bold text-gray-800">Sales &amp; earnings</h3>
+      <span class="text-xs font-medium text-gray-400">Monthly, {{ CURRENCY_SYMBOL }}</span>
+    </div>
+    <div class="relative mt-4 h-64">
+      <canvas id="chart-earnings" aria-label="Sales and earnings over the last six months" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-bold text-gray-800">New students</h3>
+      <span class="text-xs font-medium text-gray-400">Monthly</span>
+    </div>
+    <div class="relative mt-4 h-64">
+      <canvas id="chart-students" aria-label="New students over the last six months" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:col-span-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-bold text-gray-800">Top courses by earnings</h3>
+      <span class="text-xs font-medium text-gray-400">Lifetime, after platform fee</span>
+    </div>
+    {% if analytics.top_labels %}
+      <div class="relative mt-4 h-56">
+        <canvas id="chart-top" aria-label="Top courses by earnings" role="img"></canvas>
+      </div>
+    {% else %}
+      <div class="mt-4 flex h-56 items-center justify-center rounded-xl border border-dashed border-gray-200 text-sm text-gray-400">
+        No paid sales yet — your first sale will show up here.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
 <!-- Latest reviews -->
 <div class="mt-10 flex flex-wrap items-center justify-between gap-2">
   <h2 class="text-lg font-bold">⭐ What Students are Saying</h2>
@@ -64,12 +111,12 @@
 {% if latest_reviews %}
   <div class="mt-3 grid gap-4 sm:grid-cols-2">
     {% for review in latest_reviews %}
-      <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-        <div class="flex items-center justify-between gap-2 text-sm">
-          <span><strong class="text-gray-800">{{ review.user.full_name|default:review.user.email }}</strong>
+      <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-sm">
+          <span class="min-w-0 flex-1 truncate"><strong class="text-gray-800">{{ review.user.full_name|default:review.user.email }}</strong>
             <span class="text-gold">{{ review.rating|star_string }}</span></span>
           <a href="{% url 'courses:course_manage' review.course.slug %}#reviews"
-             class="shrink-0 text-xs font-semibold text-gray-400 hover:text-brand">{{ review.course.title }} →</a>
+             class="w-full min-w-0 truncate text-xs font-semibold text-gray-400 hover:text-brand sm:w-auto sm:max-w-[55%] sm:text-right">{{ review.course.title }} →</a>
         </div>
         {% if review.body %}
           <p class="mt-2 truncate text-sm text-gray-600" title="{{ review.body }}">{{ review.body }}</p>
@@ -92,8 +139,32 @@
 <!-- Courses -->
 <h2 class="mt-10 text-lg font-bold">Your Courses</h2>
 {% if courses %}
-  <div class="mt-4 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-    <table class="w-full text-left text-sm">
+  <!-- Mobile: stacked cards with full-width actions -->
+  <div class="mt-4 space-y-3 md:hidden">
+    {% for course in courses %}
+      <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-gray-900">{{ course.title }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ course.price|ghs }}</p>
+          </div>
+          <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold
+            {% if course.status == 'published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
+            {{ course.status }}
+          </span>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-2 text-xs font-semibold">
+          <a href="{% url 'courses:course_manage' course.slug %}" class="rounded-lg bg-brand px-3 py-2 text-center text-white hover:bg-brand-dark">Manage</a>
+          <a href="{% url 'courses:course_update' course.slug %}" class="rounded-lg border border-gray-200 px-3 py-2 text-center hover:bg-gray-100">Edit</a>
+          <a href="{% url 'courses:course_delete' course.slug %}" class="rounded-lg border border-red-200 px-3 py-2 text-center text-red-600 hover:bg-red-50">Delete</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Desktop table -->
+  <div class="mt-4 hidden overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm md:block">
+    <table class="w-full min-w-[760px] text-left text-sm">
       <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
         <tr>
           <th class="px-4 py-3">Course</th>
@@ -106,17 +177,19 @@
         {% for course in courses %}
           <tr class="hover:bg-gray-50/60">
             <td class="px-4 py-3 font-semibold">{{ course.title }}</td>
-            <td class="px-4 py-3">{{ course.price|ghs }}</td>
+            <td class="px-4 py-3 whitespace-nowrap">{{ course.price|ghs }}</td>
             <td class="px-4 py-3">
-              <span class="rounded-full px-2.5 py-1 text-xs font-semibold
+              <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold
                 {% if course.status == 'published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
                 {{ course.status }}
               </span>
             </td>
             <td class="px-4 py-3 text-right text-xs font-medium">
-              <a href="{% url 'courses:course_manage' course.slug %}" class="rounded-md bg-brand px-3 py-1.5 text-white hover:bg-brand-dark">Manage</a>
-              <a href="{% url 'courses:course_update' course.slug %}" class="rounded-md border border-gray-200 px-3 py-1.5 hover:bg-gray-100">Edit</a>
-              <a href="{% url 'courses:course_delete' course.slug %}" class="rounded-md border border-red-200 px-3 py-1.5 text-red-600 hover:bg-red-50">Delete</a>
+              <div class="flex justify-end gap-1.5">
+                <a href="{% url 'courses:course_manage' course.slug %}" class="whitespace-nowrap rounded-md bg-brand px-3 py-1.5 text-white hover:bg-brand-dark">Manage</a>
+                <a href="{% url 'courses:course_update' course.slug %}" class="whitespace-nowrap rounded-md border border-gray-200 px-3 py-1.5 hover:bg-gray-100">Edit</a>
+                <a href="{% url 'courses:course_delete' course.slug %}" class="whitespace-nowrap rounded-md border border-red-200 px-3 py-1.5 text-red-600 hover:bg-red-50">Delete</a>
+              </div>
             </td>
           </tr>
         {% endfor %}
@@ -130,4 +203,205 @@
     <a href="{% url 'courses:course_create' %}" class="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">Create your first course</a>
   </div>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ analytics|json_script:"creator-analytics" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var node = document.getElementById("creator-analytics");
+    if (!node || typeof Chart === "undefined") return;
+
+    var data = JSON.parse(node.textContent);
+    var symbol = data.currency || "";
+    var money = function (value) {
+      return symbol + Number(value).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    };
+    var compact = function (value) {
+      // Axis ticks: the card subtitle already states the currency, so keep
+      // them short enough to leave the plot room on narrow screens.
+      var n = Number(value);
+      if (Math.abs(n) >= 1000) {
+        return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + "k";
+      }
+      return n.toLocaleString();
+    };
+
+    Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+    Chart.defaults.color = "#6b7280";
+
+    var gridColor = "rgba(0,0,0,.05)";
+
+    // Sales vs earnings (last 6 months)
+    var earningsEl = document.getElementById("chart-earnings");
+    if (earningsEl) {
+      new Chart(earningsEl, {
+        type: "line",
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: "Gross sales",
+              data: data.gross,
+              borderColor: "#2F8FDE",
+              backgroundColor: "rgba(47,143,222,.12)",
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+            },
+            {
+              label: "Your earnings",
+              data: data.earnings,
+              borderColor: "#1366B2",
+              backgroundColor: "rgba(19,102,178,.10)",
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.dataset.label + ": " + money(ctx.parsed.y);
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: compact },
+              grid: { color: gridColor },
+            },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    // New students per month
+    var studentsEl = document.getElementById("chart-students");
+    if (studentsEl) {
+      new Chart(studentsEl, {
+        type: "bar",
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: "New students",
+              data: data.students,
+              backgroundColor: "rgba(252,209,22,.85)",
+              borderColor: "#E5B90A",
+              borderWidth: 1,
+              borderRadius: 6,
+              maxBarThickness: 34,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.parsed.y + (ctx.parsed.y === 1 ? " student" : " students");
+                },
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 },
+              grid: { color: gridColor },
+            },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    // Top courses by earnings
+    var topEl = document.getElementById("chart-top");
+    if (topEl) {
+      var fitTopLabels = function () {
+        // Long course titles must not be clipped by the axis gutter, so
+        // truncate to whatever the card can actually show.
+        var narrow = topEl.parentElement.clientWidth < 480;
+        var max = narrow ? 18 : 42;
+        return data.top_labels.map(function (title) {
+          return title.length > max ? title.slice(0, max - 1) + "…" : title;
+        });
+      };
+
+      var topChart = new Chart(topEl, {
+        type: "bar",
+        data: {
+          labels: fitTopLabels(),
+          datasets: [
+            {
+              label: "Earnings",
+              data: data.top_values,
+              backgroundColor: "rgba(19,102,178,.85)",
+              borderRadius: 6,
+              maxBarThickness: 26,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: function (items) {
+                  return data.top_labels[items[0].dataIndex];
+                },
+                label: function (ctx) {
+                  return money(ctx.parsed.x);
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { callback: compact },
+              grid: { color: gridColor },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { autoSkip: false, font: { size: 11 } },
+            },
+          },
+        },
+      });
+
+      var refitTop = function () {
+        topChart.data.labels = fitTopLabels();
+        topChart.update("none");
+      };
+      window.addEventListener("resize", refitTop);
+    }
+  })();
+</script>
 {% endblock %}

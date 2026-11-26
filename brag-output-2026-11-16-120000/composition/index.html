@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --ground: #f8fafc;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --accent: #1366B2;
+        --accent-dark: #0D4E8C;
+        --accent-light: #2F8FDE;
+        --gold: #FCD116;
+        --gold-dark: #E5B90A;
+        --green: #10B981;
+        --red: #CE1126;
+        --font-display: "Baloo 2", Inter, system-ui, sans-serif;
+        --font-body: "Inter", system-ui, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        width: 100%; height: 100%; display: flex;
+        align-items: center; justify-content: center;
+        font-family: var(--font-body);
+      }
+      .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+      .clip { position: absolute; }
+      .bg-accent { background: var(--accent); color: #ffffff; }
+      .logo-ls {
+        width: 120px; height: 120px;
+        background: var(--accent); border-radius: 30px;
+        display: flex; align-items: center; justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+
+      <!-- Scene 1: Brand Hook (0-3s) -->
+      <div id="scene-1" class="scene clip" data-start="0" data-duration="3">
+        <div id="logo-1" class="clip logo-ls" data-start="0" data-duration="3">
+          <img src="assets/img/favicon.svg" style="width:80px;height:80px" />
+        </div>
+        <h1 id="hook-1" class="clip" data-start="0.8" data-duration="2.2"
+            style="font-family:var(--font-display);font-weight:800;font-size:56px;color:var(--accent);text-align:center;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;">
+          Stop fighting PayPal roadblocks.
+        </h1>
+      </div>
+
+      <!-- Scene 2: Creator Studio (3-7s) -->
+      <div id="scene-2" class="scene clip" data-start="3" data-duration="4">
+        <div id="card-2" class="clip" data-start="3" data-duration="3.5"
+             style="width:760px;height:430px;background:#ffffff;border-radius:24px;border:1px solid #e2e8f0;box-shadow:0 20px 25px -5px rgba(0,0,0,0.08);left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-body);overflow:hidden;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:28px 32px;border-bottom:1px solid #f1f5f9;">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);">LearnSasa</div>
+              <div style="font-size:20px;font-weight:800;color:var(--ink);">Creator Studio</div>
+            </div>
+            <button class="rounded-xl bg-brand px-5 py-2 font-semibold text-white hover:bg-brand-dark">+ New Course</button>
+          </div>
+          <div style="padding:24px 32px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+            <div class="rounded-2xl border border-gray-100 bg-white p-5">
+              <div style="font-size:11px;font-weight:500;color:#6b7280;text-transform:uppercase;">Total Students</div>
+              <div style="font-size:30px;font-weight:800;color:var(--ink);">1,204</div>
+            </div>
+            <div class="rounded-2xl border border-gray-100 bg-white p-5">
+              <div style="font-size:11px;font-weight:500;color:#6b7280;text-transform:uppercase;">Gross Sales</div>
+              <div style="font-size:30px;font-weight:800;color:var(--ink);">GH₵48,500</div>
+            </div>
+            <div class="rounded-2xl border border-gray-100 bg-white p-5">
+              <div style="font-size:11px;font-weight:500;color:#6b7280;text-transform:uppercase;">Your Earnings (after 10% fee)</div>
+              <div style="font-size:30px;font-weight:800;color:var(--accent);">GH₵43,650</div>
+            </div>
+          </div>
+          <div style="padding:20px 32px 28px;">
+            <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px;">Your Courses</div>
+            <table style="width:100%;font-size:13px;border-collapse:collapse;">
+              <thead>
+                <tr style="text-align:left;">
+                  <th style="padding:8px 0;color:#6b7280;font-size:11px;font-weight:700;text-transform:uppercase;">Course</th>
+                  <th style="padding:8px 0;color:#6b7280;font-size:11px;font-weight:700;text-transform:uppercase;">Price</th>
+                  <th style="padding:8px 0;color:#6b7280;font-size:11px;font-weight:700;text-transform:uppercase;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 0;font-weight:600;color:var(--ink);">Intro to Mobile Money</td>
+                  <td style="padding:10px 0;color:var(--ink);">GH₵45.00</td>
+                  <td style="padding:10px 0;"><span style="display:inline-block;background:#dcfce7;color:#15803d;border-radius:12px;padding:2px 8px;font-size:10px;font-weight:700;">Published</span></td>
+                </tr>
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                  <td style="padding:10px 0;font-weight:600;color:var(--ink);">Digital Marketing Basics</td>
+                  <td style="padding:10px 0;color:var(--ink);">GH₵60.00</td>
+                  <td style="padding:10px 0;"><span style="display:inline-block;background:#fef3c7;color:#a16207;border-radius:12px;padding:2px 8px;font-size:10px;font-weight:700;">Draft</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: Local Checkout (7-11s) -->
+      <div id="scene-3" class="scene clip" data-start="7" data-duration="4">
+        <div id="card-3" class="clip" data-start="7" data-duration="3.5"
+             style="width:760px;height:430px;background:#ffffff;border-radius:24px;border:1px solid #e2e8f0;box-shadow:0 20px 25px -5px rgba(0,0,0,0.08);left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-body);overflow:hidden;">
+          <div style="padding:28px 32px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin-bottom:6px;">LearnSasa Checkout</div>
+            <div style="font-size:20px;font-weight:800;color:var(--ink);">Digital Marketing Basics</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+              <div style="width:48px;height:48px;border-radius:14px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;">D</div>
+              <div>
+                <div style="font-weight:600;color:var(--ink);font-size:14px;">Lifetime access + private community</div>
+                <div style="font-size:12px;color:#6b7280;">Secure checkout via Paystack · Card · MTN MoMo · Telecel · AirtelTigo</div>
+              </div>
+              <div style="text-align:right;margin-left:auto;">
+                <div style="font-size:26px;font-weight:800;color:var(--accent);">GH₵60.00</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:0 32px 20px;">
+            <div style="font-size:13px;color:#6b7280;margin-bottom:14px;">Paying as <strong>kwame@student.gh</strong> · Reference: <span style="font-family:monospace;font-size:11px;">OLTSCH-A7B2C9D1</span></div>
+            <button id="pay-btn" class="w-full rounded-xl bg-gold px-6 py-3.5 font-bold text-gray-900 shadow hover:bg-gold-dark" style="border:none;cursor:pointer;font-family:inherit;">
+              Pay GH₵60.00 now
+            </button>
+            <div id="pay-opened" style="margin-top:8px;text-align:center;font-size:13px;color:#92400e;">💳 Complete your payment in the Paystack window.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 4: Course Player (11-15s) -->
+      <div id="scene-4" class="scene clip" data-start="11" data-duration="4">
+        <div id="card-4" class="clip" data-start="11" data-duration="3.5"
+             style="width:760px;height:430px;background:#ffffff;border-radius:24px;border:1px solid #e2e8f0;box-shadow:0 20px 25px -5px rgba(0,0,0,0.08);left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-body);overflow:hidden;">
+          <div style="width:100%;height:200px;background:linear-gradient(to bottom right,var(--accent),var(--accent-light));display:flex;align-items:center;justify-content:center;">
+            <span style="font-family:var(--font-display);font-weight:800;font-size:48px;color:#ffffff;letter-spacing:-0.02em;">Digital Marketing Basics</span>
+          </div>
+          <div style="padding:20px 24px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <span style="background:#eff6ff;color:var(--accent-dark);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;">Marketing</span>
+              <span style="background:#f3f4f6;color:#6b7280;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;">Beginner</span>
+              <span style="background:#fef9c3;color:#713f12;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;">Paid</span>
+            </div>
+            <h1 style="font-family:var(--font-display);font-weight:800;font-size:24px;color:var(--ink);margin-bottom:8px;">Digital Marketing Basics</h1>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <span style="color:#d97706;font-size:16px;">★★★★☆</span>
+              <strong style="color:var(--ink);font-weight:600;">4.5</strong>
+              <span style="color:#6b7280;font-size:13px;">· 24 reviews</span>
+            </div>
+            <div style="font-size:13px;color:#4b5563;">Learn how to run ads that actually convert on Facebook, Instagram, and Google — built for African markets.</div>
+            <div style="margin-top:14px;">
+              <button class="block w-full rounded-xl bg-brand px-4 py-3 text-center font-semibold text-white hover:bg-brand-dark" style="border:none;cursor:pointer;width:100%;font-family:inherit;">
+                ▶ Continue Learning
+              </button>
+              <button class="block w-full mt-3 rounded-xl border border-brand px-4 py-3 text-center font-semibold text-brand hover:bg-brand/5" style="border:none;cursor:pointer;width:100%;font-family:inherit;">
+                👥 Community
+              </button>
+            </div>
+            <ul style="margin-top:14px;border-top:1px solid #f1f5f9;padding-top:10px;font-size:12px;color:#6b7280;">
+              <li style="margin-bottom:4px;">⏱️ ~4h 12m of video &amp; audio</li>
+              <li style="margin-bottom:4px;">📚 12 lessons in 3 modules</li>
+              <li>📎 4 downloadable materials</li>
+              <li>✅ Lifetime access</li>
+              <li>✅ Private community</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 5: Private Community (15-18s) -->
+      <div id="scene-5" class="scene clip" data-start="15" data-duration="3">
+        <div id="card-5" class="clip" data-start="15" data-duration="2.5"
+             style="width:760px;height:430px;background:#ffffff;border-radius:24px;border:1px solid #e2e8f0;box-shadow:0 20px 25px -5px rgba(0,0,0,0.08);left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-body);overflow:hidden;">
+          <div style="padding:24px 32px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="color:#6b7280;font-size:12px;">← Digital Marketing Basics</div>
+              <div style="font-size:20px;font-weight:800;color:var(--ink);">👥 Digital Marketing Basics Community</div>
+            </div>
+            <div style="font-size:12px;color:#6b7280;">24 posts · You and Kwame Mensah</div>
+          </div>
+          <div style="padding:0 32px 24px;">
+            <div class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm" style="margin-bottom:16px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <span style="background:#fef9c3;color:#713f12;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;">📌 Pinned</span>
+                <span style="background:#fef9c3;color:#713f12;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;">⭐ 5/5 review</span>
+              </div>
+              <div style="font-weight:600;color:var(--ink);font-size:15px;margin-bottom:6px;">My first campaign hit GH₵50k in sales!</div>
+              <p style="font-size:13px;color:#4b5563;margin-bottom:8px;">Just wrapped my first Facebook ads campaign using what I learned in Module 2. The lookalike audiences really work for the Ghanaian market.</p>
+              <div style="display:flex;gap:12px;align-items:center;font-size:11px;color:#6b7280;">
+                <span>Kwame Mensah</span>
+                <span style="background:#eff6ff;color:var(--accent-dark);border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;">🎓 Creator</span>
+                <span>12 Jun 2026, 14:30</span>
+                <span>💬 8</span>
+                <a href="#" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
+              </div>
+            </div>
+            <div class="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm" style="margin-bottom:16px;">
+              <div style="font-weight:600;color:var(--ink);font-size:15px;margin-bottom:6px;">Question about Module 4, Lesson 2</div>
+              <p style="font-size:13px;color:#4b5563;margin-bottom:8px;">Anyone else having trouble with the retargeting pixel setup? Would love to compare notes.</p>
+              <div style="display:flex;gap:12px;align-items:center;font-size:11px;color:#6b7280;">
+                <span>Ama Osei</span>
+                <span>10 Jun 2026, 09:15</span>
+                <span>💬 12</span>
+                <a href="#" style="color:var(--accent);font-weight:600;text-decoration:none;">Open →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 6: Outro CTA (18-20s) -->
+      <div id="scene-6" class="scene clip" data-start="18" data-duration="2">
+        <div id="cta-6" class="clip bg-accent" data-start="18" data-duration="2"
+             style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+          <div id="logo-6" class="clip logo-ls" data-start="18" data-duration="2"
+               style="width:100px;height:100px;margin-bottom:24px;">
+            <img src="assets/img/favicon.svg" style="width:64px;height:64px" />
+          </div>
+          <h1 id="cta-text-6" class="clip" data-start="18" data-duration="2"
+               style="font-family:var(--font-display);font-weight:800;font-size:40px;color:#ffffff;text-align:center;opacity:1;">
+            Launch your course today on LearnSasa
+          </h1>
+        </div>
+      </div>
+
+      <!-- Audio: voiceover (Kokoro via /brag --voice) -->
+      <audio id="voiceover" src="" data-start="0" data-duration="20" data-track-index="10"></audio>
+      <!-- Audio: music bed -->
+      <audio id="music" src="assets/music/corporate-bed.mp3" data-start="0" data-duration="20" data-track-index="11" data-volume="0.15"></audio>
+
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: logo slam + text type
+      tl.fromTo("#logo-1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" }, 0);
+      tl.fromTo("#hook-1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.8);
+
+      // Scene transitions: fade out previous, fade in next
+      tl.to("#scene-1", { opacity: 0, duration: 0.35 }, 2.65);
+      tl.fromTo("#scene-2", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 3);
+      tl.fromTo("#card-2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 3.2);
+
+      tl.to("#scene-2", { opacity: 0, duration: 0.35 }, 6.65);
+      tl.fromTo("#scene-3", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 7);
+      tl.fromTo("#card-3", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 7.2);
+
+      tl.to("#scene-3", { opacity: 0, duration: 0.35 }, 10.65);
+      tl.fromTo("#scene-4", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 11);
+      tl.fromTo("#card-4", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 11.2);
+
+      tl.to("#scene-4", { opacity: 0, duration: 0.35 }, 14.65);
+      tl.fromTo("#scene-5", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 15);
+      tl.fromTo("#card-5", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 15.2);
+
+      tl.to("#scene-5", { opacity: 0, duration: 0.35 }, 17.65);
+      tl.fromTo("#scene-6", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 18);
+      tl.fromTo("#logo-6", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.7)" }, 18);
+      tl.to("#cta-text-6", { opacity: 1, duration: 0.01 }, 18);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

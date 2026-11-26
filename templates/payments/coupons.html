@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "creator/base.html" %}
 {% load extras %}
 {% block title %}Coupons — LearnSasa{% endblock %}
-{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block page_title %}Coupons{% endblock %}
 {% block content %}
 
 <div class="flex flex-wrap items-center justify-between gap-4">
@@ -30,7 +30,7 @@
                   {% if coupon.expires_at %} · expires {{ coupon.expires_at|date:"d M, H:i" }}{% endif %}
                 </em>
               </span>
-              <span class="flex items-center gap-2 text-xs">
+              <span class="flex flex-wrap items-center gap-2 text-xs">
                 {% if coupon.is_active %}
                   <form method="post">
                     {% csrf_token %}
@@ -74,7 +74,7 @@
       <input type="hidden" name="action" value="{% if editing %}edit_coupon{% else %}create_coupon{% endif %}">
       {% if editing %}<input type="hidden" name="coupon_id" value="{{ editing.id }}">{% endif %}
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-3 sm:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-semibold">Code</label>
           {{ coupon_form.code }}
@@ -95,7 +95,7 @@
         <label class="mb-1 block text-xs font-semibold">Applies to</label>
         {{ coupon_form.course }}
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-3 sm:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-semibold">{{ coupon_form.max_redemptions.label }}</label>
           {{ coupon_form.max_redemptions }}

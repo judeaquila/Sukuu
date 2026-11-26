@@ -93,3 +93,41 @@ class CreatorProfile(models.Model):
 
     def __str__(self):
         return f"Creator profile: {self.user}"
+
+
+class Testimonial(models.Model):
+    """A short quote a learner or creator submits for the landing page.
+
+    Staff review submissions in the console; only approved ones are shown
+    publicly. One per user — rejected submissions can be edited and resent.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending review"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="testimonial"
+    )
+    body = models.TextField(
+        max_length=600,
+        help_text="What has your experience on LearnSasa been like? (max 600 characters)",
+    )
+    role_label = models.CharField(
+        max_length=80,
+        blank=True,
+        help_text="How should you be described, e.g. “Founding Creator & Instructor”",
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    staff_note = models.CharField(max_length=300, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated"]
+
+    def __str__(self):
+        return f"Testimonial by {self.user} ({self.status})"

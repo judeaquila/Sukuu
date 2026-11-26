@@ -253,7 +253,9 @@ def attempt_paystack_transfer(withdrawal):
     if account is None or not account.recipient_code:
         return False, "No Paystack recipient is linked to this payout account."
 
-    reference = f"PAYOUT-{withdrawal.id}-{withdrawal.user.id}"
+    # Doc-compliant reference: lowercase a-z/0-9/dash, 16-50 chars, deterministic
+    # per withdrawal so retries reuse the SAME reference (avoids double crediting).
+    reference = f"payout-{withdrawal.id:06d}-{withdrawal.user.id:06d}"
     try:
         api = PaystackAPI()
         transfer_code, data = api.transfer(
@@ -401,7 +403,8 @@ def _handle_charge_success(event_data):
 def _handle_transfer_event(event_name, event_data):
     """Settle a payout from `transfer.success` / `transfer.failed` / `transfer.reversed`."""
     our_reference = event_data.get("reference") or ""
-    if not our_reference.startswith("PAYOUT-"):
+    # "payout-…" is the current format; "PAYOUT-…" was the pre-doc-compliance one
+    if not our_reference.lower().startswith("payout-"):
         return None
     try:
         withdrawal_id = int(our_reference.split("-")[1])

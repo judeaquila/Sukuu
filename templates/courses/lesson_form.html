@@ -1,7 +1,11 @@
-{% extends "base.html" %}
+{% extends "creator/base.html" %}
 {% block title %}{% if lesson %}Edit Lesson — {{ lesson.title }}{% else %}Add Lesson — {{ course.title }}{% endif %}{% endblock %}
+{% block page_title %}{% if lesson %}Edit lesson{% else %}New lesson{% endif %}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-2xl">
+  <a href="{% url 'courses:course_manage' course.slug %}" class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+    <span aria-hidden="true">←</span><span>Back to course manager</span>
+  </a>
   <h1 class="text-2xl font-extrabold">
     {% if lesson %}Edit “{{ lesson.title }}”{% else %}Add a lesson to “{{ course.title }}”{% endif %}
   </h1>

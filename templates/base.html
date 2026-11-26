@@ -4,7 +4,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}LearnSasa — The African Online School{% endblock %}</title>
+  
+  <!-- SEO & Title -->
+  <title>{% block title %}{% endblock %} | LearnSasa — Practical Courses & Communities for Africa</title>
+  <meta name="description" content="{% block meta_description %}LearnSasa is the online learning platform built for Ghana & Africa. Master practical, market-relevant skills through expert-led courses and private peer communities. Pay easily via Mobile Money.{% endblock %}">
+  
+  <!-- Favicon & Theme -->
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+  <meta name="theme-color" content="#1366B2">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  <!-- OpenGraph / Social Sharing SEO -->
+  <meta property="og:site_name" content="LearnSasa">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ block.super }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Master practical skills through expert-led courses and private communities. Built for Ghana and Africa.{% endblock %}">
+  <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{% static 'img/og-default.png' %}{% endblock %}">
+  
+  <!-- Twitter Card SEO -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}{{ block.super }}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{{ block.super }}{% endblock %}">
+
+  <!-- Schema.org Structured Data for SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "LearnSasa",
+    "url": "{{ request.scheme }}://{{ request.get_host }}",
+    "logo": "{% static 'img/favicon.svg' %}",
+    "sameAs": [],
+    "description": "Online learning platform and creator studio built for Ghana and Africa.",
+    "areaServed": ["GH", "Africa"]
+  }
+  </script>
+
+  <!-- Fonts & Styles -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,9 +53,6 @@
       theme: {
         extend: {
           colors: {
-            /* Brand royal blue from the LearnSasa logo (wordmark dot + swoosh);
-               "navy" aliases it so header/footer chrome follows the logo.
-               Gold (Ghana yellow) remains the accent for CTAs, stars and chips. */
             brand: { DEFAULT: '#1366B2', dark: '#0D4E8C', light: '#2F8FDE', '50': '#EAF3FB' },
             navy: { DEFAULT: '#1366B2', dark: '#0D4E8C', light: '#2F8FDE' },
             gold: { DEFAULT: '#FCD116', dark: '#E5B90A' },
@@ -31,17 +66,7 @@
       },
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-  <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
-  <meta name="theme-color" content="#1366B2">
-  <meta name="description" content="{% block meta_description %}LearnSasa is the online school built for Ghana &amp; Africa — learn from Africa's best creators, pay with cedis via card or mobile money.{% endblock %}">
-  <meta property="og:site_name" content="LearnSasa">
-  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}LearnSasa — The African Online School{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Learn from Africa's best creators — pay with cedis via card or mobile money.{% endblock %}">
-  <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
-  <meta name="twitter:card" content="summary">
-  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
   {% block meta %}{% endblock %}
@@ -70,8 +95,6 @@
           <div class="flex items-start gap-2.5 text-sm font-medium">
             <span>{{ message }}</span>
           </div>
-          
-          <!-- Optional Close Button -->
           <button @click="show = false" class="text-gray-400 hover:text-gray-600 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -82,22 +105,23 @@
     </div>
   {% endif %}
 
+  {% block site_header %}
   <!-- Navigation -->
   <header class="sticky top-0 z-40 border-b border-white/10 bg-navy/95 text-gray-200 backdrop-blur">
     <nav class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
       {% include "_logo.html" with variant="dark" %}
 
       <form action="{% url 'home' %}" method="get" class="ml-4 hidden flex-1 md:flex">
-        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search courses…"
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search practical courses…"
                class="w-full max-w-md rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-sm text-white placeholder:text-gray-400 outline-none focus:border-gold">
       </form>
 
-      <div class="ml-auto flex items-center gap-1 text-sm font-medium">
+      <div class="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium">
         {% if user.is_authenticated %}
           {% if is_creator or user.role == 'creator' %}
-            <a href="{% url 'courses:dashboard' %}" class="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white">Creator Studio</a>
+            <a href="{% url 'courses:dashboard' %}" class="hidden rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white sm:inline-block">Creator Studio</a>
           {% endif %}
-          <a href="{% url 'accounts:my_learning' %}" class="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white">My Learning</a>
+          <a href="{% url 'accounts:my_learning' %}" class="hidden rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white sm:inline-block">My Learning</a>
           <details class="relative">
             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-white/15 px-2 py-1.5 hover:bg-white/10">
               <div class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-gold text-xs font-bold text-gray-900">
@@ -107,11 +131,12 @@
                   <span>{{ user.initial }}</span>
                 {% endif %}
               </div>
-
-              <span class="max-w-[120px] truncate text-xs text-gray-400">{{ user.email }}</span>
+              <span class="hidden max-w-[120px] truncate text-xs text-gray-400 sm:inline">{{ user.email }}</span>
             </summary>
             <div class="absolute right-0 mt-2 w-48 rounded-xl border border-gray-100 bg-white p-1 text-gray-700 shadow-lg">
               <a href="{% url 'accounts:profile_edit' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Profile</a>
+              <a href="{% url 'accounts:my_learning' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">My learning</a>
+              <a href="{% url 'accounts:testimonial' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Share your testimonial</a>
               {% if user.role == 'student' %}
                 <form method="post" action="{% url 'accounts:become_creator' %}">
                   {% csrf_token %}
@@ -120,6 +145,9 @@
                   </button>
                 </form>
               {% endif %}
+              {% if user.is_staff %}
+                <a href="{% url 'console:overview' %}" class="block rounded-lg px-3 py-2 font-semibold text-brand hover:bg-brand-50">Admin console</a>
+              {% endif %}
               <form method="post" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
                 <button class="block w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50">Log out</button>
@@ -127,34 +155,37 @@
             </div>
           </details>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white">Log in</a>
-          <a href="{% url 'accounts:signup' %}" class="rounded-lg bg-gold px-4 py-2 text-gray-900 hover:bg-gold-dark">Start free</a>
+          <a href="{% url 'accounts:login' %}" class="rounded-lg px-2 py-2 text-gray-300 hover:bg-white/10 hover:text-white sm:px-3">Log in</a>
+          <a href="{% url 'accounts:signup' %}" class="rounded-lg bg-gold px-3 py-1.5 text-xs text-gray-900 hover:bg-gold-dark sm:px-4 sm:py-2 sm:text-sm">Start free</a>
         {% endif %}
       </div>
     </nav>
   </header>
+  {% endblock %}
 
+  {% block site_content %}
   <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
     {% block content %}{% endblock %}
   </main>
+  {% endblock %}
 
-  <!-- Footer -->
+  {% block site_footer %}
+  <!-- Upgraded Footer -->
   <footer class="mt-12 border-t border-white/10 bg-navy text-gray-400">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div>
         {% include "_logo.html" with variant="dark" %}
         <p class="mt-4 max-w-xs text-sm leading-relaxed">
-          Learn from Africa's best creators. Pay with your local currency, join private communities,
-          and build skills that earn.
+          Practical courses and private communities built by African experts. Learn skills that earn, connect with peers, and teach what you know.
         </p>
       </div>
 
       <div>
         <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">Learn</h3>
         <ul class="mt-3 space-y-2 text-sm">
-          <li><a href="{% url 'home' %}" class="hover:text-gold">Browse Courses</a></li>
+          <li><a href="{% url 'home' %}#courses" class="hover:text-gold">Browse Marketplace</a></li>
           <li><a href="{% url 'accounts:my_learning' %}" class="hover:text-gold">My Learning</a></li>
-          <li><a href="{% url 'accounts:signup' %}" class="hover:text-gold">Create an Account</a></li>
+          <li><a href="{% url 'accounts:signup' %}" class="hover:text-gold">Create Account</a></li>
         </ul>
       </div>
 
@@ -163,7 +194,7 @@
         <ul class="mt-3 space-y-2 text-sm">
           <li><a href="{% url 'accounts:signup' %}" class="hover:text-gold">Become a Creator</a></li>
           <li><a href="{% url 'courses:dashboard' %}" class="hover:text-gold">Creator Studio</a></li>
-          <li><a href="{% url 'payments:payouts' %}" class="hover:text-gold">Payouts</a></li>
+          <li><a href="{% url 'payments:payouts' %}" class="hover:text-gold">Payouts &amp; Earnings</a></li>
         </ul>
       </div>
 
@@ -180,10 +211,11 @@
     <div class="border-t border-white/10">
       <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs md:flex-row md:items-center md:justify-between">
         <p>© {% now "Y" %} LearnSasa. All rights reserved.</p>
-        <p>Made for Ghana &amp; Africa — make payments and receive payouts in your local currency.</p>
+        <p>Built for Africa's builders, creators, and lifelong learners.</p>
       </div>
     </div>
   </footer>
+  {% endblock %}
 
   {% block scripts %}{% endblock %}
 </body>

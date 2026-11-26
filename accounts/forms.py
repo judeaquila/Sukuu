@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.utils.safestring import mark_safe
 
-from .models import CreatorProfile, User
+from .models import CreatorProfile, Testimonial, User
 
 PASSWORD_HINTS = (
     "At least 8 characters",
@@ -67,3 +67,39 @@ class CreatorProfileForm(forms.ModelForm):
                 f"{css} w-full rounded-lg border border-gray-300 px-3 py-2 text-sm "
                 "outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             ).strip()
+
+
+class TestimonialForm(forms.ModelForm):
+    """A learner's or creator's quote for the landing page."""
+
+    class Meta:
+        model = Testimonial
+        fields = ("body", "role_label")
+        widgets = {
+            "body": forms.Textarea(
+                attrs={
+                    "rows": 5,
+                    "maxlength": 600,
+                    "placeholder": "e.g. “Finally, a platform where MoMo payments just work and the community keeps me accountable…”",
+                }
+            ),
+            "role_label": forms.TextInput(
+                attrs={"placeholder": "e.g. Founding Creator & Instructor (optional)"}
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            css = field.widget.attrs.get("class", "")
+            field.widget.attrs["class"] = (
+                f"{css} w-full rounded-lg border border-gray-300 px-3 py-2 text-sm "
+                "outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+            ).strip()
+        self.fields["body"].help_text = (
+            "Short and personal works best — 2 to 4 sentences, max 600 characters."
+        )
+        self.fields["role_label"].required = False
+
+    def clean_body(self):
+        return self.cleaned_data["body"].strip()

@@ -1,0 +1,36 @@
+<template>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:#F3F4F6; font-family:Inter,system-ui,sans-serif; }
+  .card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(0.96); width:900px; background:#fff; border:1px solid #E5E7EB; border-radius:24px; padding:44px 56px; box-shadow:0 24px 48px -12px rgba(19,102,178,0.12); text-align:center; }
+  .kicker { display:inline-block; font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:700; font-size:15px; letter-spacing:0.14em; text-transform:uppercase; color:#1366B2; background:#EAF3FB; border:1px solid #BDE3FE; border-radius:999px; padding:6px 16px; margin-bottom:16px; }
+  h2 { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:40px; color:#111827; margin:0 0 12px 0; line-height:1.18; }
+  p { font-family:Inter,'Inter',sans-serif; font-weight:500; font-size:20px; color:#4B5563; margin:0 0 10px 0; line-height:1.5; }
+  .btn { display:inline-block; margin-top:18px; font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:19px; color:#111827; background:#FCD116; border:none; border-radius:12px; padding:14px 34px; cursor:pointer; }
+  .clip { position:absolute; }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:700;src:url('assets/fonts/Baloo2_700.ttf') format('truetype'); }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:800;src:url('assets/fonts/Baloo2_800.ttf') format('truetype'); }
+  @font-face { font-family:'Inter';font-style:normal;font-weight:500;src:url('assets/fonts/Inter_500.ttf') format('truetype'); }
+</style>
+<div id="root" data-composition-id="scene-4-earnings">
+  <div class="clip" id="card" data-start="0" data-duration="4">
+    <div class="kicker">Creator Studio — earnings</div>
+    <h2 id="head">Earnings after the 10% platform fee</h2>
+    <p id="body">Gross sales, platform commission and payout balances — all in the creator dashboard.</p>
+    <button class="btn" id="btn">Request a Payout</button>
+  </div>
+</div>
+<script>
+window.__timelines["scene-4-earnings"]=(function(){
+  const tl=gsap.timeline({paused:true});
+  tl.set("#card",{opacity:0,scale:0.9,y:24});
+  tl.set("#head",{opacity:0,y:14});
+  tl.set("#body",{opacity:0,y:10});
+  tl.set("#btn",{opacity:0,y:10});
+  tl.to("#card",{duration:0.9,opacity:1,scale:1,y:0,ease:"power3.out"},0);
+  tl.to("#head",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.25);
+  tl.to("#body",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.55);
+  tl.to("#btn",{duration:0.7,opacity:1,y:0,ease:"power3.out"},0.85);
+  return tl;
+})();
+</script>
+</template>

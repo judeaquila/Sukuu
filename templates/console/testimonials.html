@@ -1,0 +1,88 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Testimonials{% endblock %}
+{% block page_title %}Testimonials{% endblock %}
+
+{% block content %}
+<!-- Status tabs -->
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <a href="{% url 'console:testimonials' %}"
+     class="rounded-full px-4 py-2 text-sm font-semibold {% if not status %}bg-brand text-white{% else %}border border-gray-200 bg-white text-gray-600 hover:bg-gray-50{% endif %}">
+    All <span class="opacity-70">{{ tabs.pending|add:tabs.approved|add:tabs.rejected }}</span>
+  </a>
+  <a href="{% url 'console:testimonials' %}?status=pending"
+     class="rounded-full px-4 py-2 text-sm font-semibold {% if status == 'pending' %}bg-brand text-white{% else %}border border-gray-200 bg-white text-gray-600 hover:bg-gray-50{% endif %}">
+    Pending <span class="opacity-70">{{ tabs.pending }}</span>
+  </a>
+  <a href="{% url 'console:testimonials' %}?status=approved"
+     class="rounded-full px-4 py-2 text-sm font-semibold {% if status == 'approved' %}bg-brand text-white{% else %}border border-gray-200 bg-white text-gray-600 hover:bg-gray-50{% endif %}">
+    Approved <span class="opacity-70">{{ tabs.approved }}</span>
+  </a>
+  <a href="{% url 'console:testimonials' %}?status=rejected"
+     class="rounded-full px-4 py-2 text-sm font-semibold {% if status == 'rejected' %}bg-brand text-white{% else %}border border-gray-200 bg-white text-gray-600 hover:bg-gray-50{% endif %}">
+    Rejected <span class="opacity-70">{{ tabs.rejected }}</span>
+  </a>
+  <button onclick="exportTable('data-table', 'learnsasa-testimonials')"
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+  <table id="data-table" class="rwd-table min-w-full divide-y divide-gray-100 text-sm">
+    <thead class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-500">
+      <tr>
+        <th class="px-4 py-3">From</th>
+        <th class="px-4 py-3">Role</th>
+        <th class="px-4 py-3">Testimonial</th>
+        <th class="px-4 py-3">Shown as</th>
+        <th class="px-4 py-3">Submitted</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="no-export px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for t in testimonials %}
+        <tr class="hover:bg-gray-50/60">
+          <td class="px-4 py-3" data-label="From">
+            <p class="font-semibold text-gray-800">{{ t.user.full_name|default:t.user.email }}</p>
+            <p class="break-all text-xs text-gray-400">{{ t.user.email }}</p>
+          </td>
+          <td class="px-4 py-3" data-label="Role">
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold {% if t.user.role == 'creator' %}bg-brand text-white{% else %}bg-gray-100 text-gray-600{% endif %}">{{ t.user.role|capfirst }}</span>
+          </td>
+          <td class="max-w-[300px] px-4 py-3 text-gray-600" data-label="Testimonial">
+            {% if t.staff_note %}<p class="mb-1 text-xs italic text-gray-400">note: {{ t.staff_note }}</p>{% endif %}
+            {{ t.body|truncatechars:160 }}
+          </td>
+          <td class="px-4 py-3 text-gray-500" data-label="Shown as">{{ t.role_label|default:"—" }}</td>
+          <td class="px-4 py-3 whitespace-nowrap text-gray-500" data-label="Submitted">{{ t.updated|date:"d M Y, H:i" }}</td>
+          <td class="px-4 py-3" data-label="Status">
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold
+              {% if t.status == 'pending' %}bg-gold/20 text-yellow-700
+              {% elif t.status == 'approved' %}bg-green-100 text-green-700
+              {% else %}bg-ghred/10 text-ghred{% endif %}">{{ t.status|capfirst }}</span>
+          </td>
+          <td class="no-export px-4 py-3" data-label="">
+            <div class="flex flex-wrap gap-2 md:justify-end">
+              {% if t.status != 'approved' %}
+                <button onclick="askConfirm('Publish this testimonial?', `It will appear on the landing page immediately, shown as {{ t.user.full_name|default:t.user.email|escapejs }}{% if t.role_label %} · {{ t.role_label|escapejs }}{% endif %}.`, '{% url 'console:testimonial_action' t.id %}', [{name:'action', value:'approve'}])"
+                        class="rounded-lg bg-brand px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-dark">Publish</button>
+              {% else %}
+                <button onclick="askConfirm('Unpublish this testimonial?', `It will be removed from the landing page and returned to the user for editing.`, '{% url 'console:testimonial_action' t.id %}', [{name:'action', value:'reject'}])"
+                        class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">Unpublish</button>
+              {% endif %}
+              {% if t.status != 'rejected' %}
+                <button onclick="askConfirm('Reject this testimonial?', `{{ t.user.email|escapejs }} will be able to edit and resubmit it.`, '{% url 'console:testimonial_action' t.id %}', [{name:'action', value:'reject'}, {name:'note', placeholder:'Note to the user (optional)'}], true)"
+                        class="rounded-lg border border-ghred/40 px-2.5 py-1 text-xs font-semibold text-ghred hover:bg-ghred/5">Reject</button>
+              {% endif %}
+              <button onclick="askConfirm('Delete this testimonial?', `This permanently removes the testimonial by {{ t.user.email|escapejs }}. They could submit a new one later. There is no undo.`, '{% url 'console:testimonial_action' t.id %}', [{name:'action', value:'delete'}], true)"
+                      class="rounded-lg border border-ghred/40 px-2.5 py-1 text-xs font-semibold text-ghred hover:bg-ghred/5">Delete</button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">No testimonials here yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

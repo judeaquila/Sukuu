@@ -1,0 +1,26 @@
+<template>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:linear-gradient(135deg,#1366B2 0%,#0D4E8C 100%); font-family:Inter,system-ui,sans-serif; color:#fff; }
+  .clip { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; }
+  #name { font-family:'Baloo 2','Baloo2',Inter,sans-serif; font-weight:800; font-size:100px; line-height:1.05; letter-spacing:-0.02em; }
+  #tagline { font-family:Inter,'Inter',sans-serif; font-weight:600; font-size:34px; line-height:1.45; color:rgba(255,255,255,0.92); max-width:1300px; }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:600;src:url('assets/fonts/Baloo2_600.ttf') format('truetype'); }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:700;src:url('assets/fonts/Baloo2_700.ttf') format('truetype'); }
+  @font-face { font-family:'Baloo 2';font-style:normal;font-weight:800;src:url('assets/fonts/Baloo2_800.ttf') format('truetype'); }
+  @font-face { font-family:'Inter';font-style:normal;font-weight:600;src:url('assets/fonts/Inter_600.ttf') format('truetype'); }
+</style>
+<div id="root" data-composition-id="scene-1-hook">
+  <div class="clip" id="name" data-start="0" data-duration="3">LearnSasa</div>
+  <div class="clip" id="tagline" data-start="0.45" data-duration="2.55">Learn from Africa's best.<br>Teach what you know.</div>
+</div>
+<script>
+window.__timelines["scene-1-hook"]=(function(){
+  const tl=gsap.timeline({paused:true});
+  tl.set("#name",{opacity:0,y:-26});
+  tl.set("#tagline",{opacity:0,y:26});
+  tl.to("#name",{duration:0.95,opacity:1,y:0,ease:"power3.out"},0);
+  tl.to("#tagline",{duration:0.95,opacity:1,y:0,ease:"power3.out"},0.4);
+  return tl;
+})();
+</script>
+</template>

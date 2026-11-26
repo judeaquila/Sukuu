@@ -4,6 +4,10 @@
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
 
+<a href="{{ course.get_absolute_url }}" class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+  <span aria-hidden="true">←</span><span>Back to {{ course.title|truncatechars:48 }}</span>
+</a>
+
 <div class="grid gap-6 lg:grid-cols-4">
   <!-- Player -->
   <div class="space-y-5 lg:col-span-3">

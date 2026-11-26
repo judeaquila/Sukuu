@@ -1,0 +1,62 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Reviews{% endblock %}
+{% block page_title %}Review moderation{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+  <p class="text-sm text-gray-500">{{ reviews|length }} review{{ reviews|length|pluralize }} across the platform — featured reviews are pinned on their course pages.</p>
+  <button onclick="exportTable('data-table', 'learnsasa-reviews')"
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+  <table id="data-table" class="rwd-table min-w-full divide-y divide-gray-100 text-sm">
+    <thead class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-500">
+      <tr>
+        <th class="px-4 py-3">Course</th>
+        <th class="px-4 py-3">Learner</th>
+        <th class="px-4 py-3">Rating</th>
+        <th class="px-4 py-3">Review</th>
+        <th class="px-4 py-3">Date</th>
+        <th class="px-4 py-3">Featured</th>
+        <th class="no-export px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for r in reviews %}
+        <tr class="hover:bg-gray-50/60">
+          <td class="px-4 py-3 max-w-[200px]" data-label="Course">
+            <a href="{% url 'courses:course_detail' r.course.slug %}" class="font-semibold text-gray-800 hover:text-brand">{{ r.course.title|truncatechars:32 }}</a>
+          </td>
+          <td class="px-4 py-3" data-label="Learner">
+            <p class="font-medium text-gray-700">{{ r.user.full_name|default:r.user.email }}</p>
+            <p class="break-all text-xs text-gray-400">{{ r.user.email }}</p>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap" data-label="Rating"><span class="text-gold">{{ r.rating|star_string }}</span></td>
+          <td class="px-4 py-3 max-w-[280px] text-gray-600" data-label="Review">
+            {% if r.body %}{{ r.body|truncatechars:120 }}{% else %}<span class="text-gray-300">—</span>{% endif %}
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-gray-500" data-label="Date">{{ r.created|date:"d M Y" }}</td>
+          <td class="px-4 py-3" data-label="Featured">
+            {% if r.is_featured %}<span class="rounded-full bg-gold/20 px-2.5 py-1 text-xs font-bold text-yellow-700">★ Featured</span>
+            {% else %}<span class="text-xs text-gray-300">—</span>{% endif %}
+          </td>
+          <td class="no-export px-4 py-3" data-label="">
+            <div class="flex flex-wrap gap-2 md:justify-end">
+              <button onclick="askConfirm('{% if r.is_featured %}Unpin{% else %}Feature{% endif %} this review?', `{% if r.is_featured %}It will return to its normal place on the course page.{% else %}It will be pinned to the top of the “{{ r.course.title|escapejs }}” course page.{% endif %}`, '{% url 'console:review_toggle_feature' r.id %}')"
+                      class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">
+                {% if r.is_featured %}Unpin{% else %}★ Feature{% endif %}
+              </button>
+              <button onclick="askConfirm('Delete this review?', `The rating and text by {{ r.user.email|escapejs }} on “{{ r.course.title|escapejs }}” will be removed, including its community post mirror. There is no undo.`, '{% url 'console:review_delete' r.id %}', [], true)"
+                      class="rounded-lg border border-ghred/40 px-2.5 py-1 text-xs font-semibold text-ghred hover:bg-ghred/5">Delete</button>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">No reviews yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

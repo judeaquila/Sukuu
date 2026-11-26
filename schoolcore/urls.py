@@ -38,6 +38,7 @@ urlpatterns = [
     path("courses/", include("courses.urls")),
     path("community/", include("community.urls")),
     path("payments/", include("payments.urls")),
+    path("console/", include("console.urls")),
 ]
 
 if settings.DEBUG:

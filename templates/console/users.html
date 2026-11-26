@@ -1,0 +1,81 @@
+{% extends "console/base.html" %}
+{% load extras humanize %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users ({{ user_list|length }}){% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+  <form method="get" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name or email…"
+           class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand sm:w-64 sm:flex-none">
+    <select name="role" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand sm:flex-none">
+      <option value="">All roles</option>
+      <option value="student" {% if role == 'student' %}selected{% endif %}>Students</option>
+      <option value="creator" {% if role == 'creator' %}selected{% endif %}>Creators</option>
+    </select>
+    <button class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Filter</button>
+    {% if q or role %}<a href="{% url 'console:users' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
+  </form>
+  <button onclick="exportTable('data-table', 'learnsasa-users')"
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+  <table id="data-table" class="rwd-table min-w-full divide-y divide-gray-100 text-sm">
+    <thead class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-500">
+      <tr>
+        <th class="px-4 py-3">User</th>
+        <th class="px-4 py-3">Role</th>
+        <th class="px-4 py-3">Enrollments</th>
+        <th class="px-4 py-3">Courses</th>
+        <th class="px-4 py-3">Joined</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="no-export px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for u in user_list %}
+        <tr class="hover:bg-gray-50/60">
+          <td class="px-4 py-3" data-label="User">
+            <p class="font-semibold text-gray-800">{{ u.full_name|default:"—" }}</p>
+            <p class="break-all text-xs text-gray-400">{{ u.email }}</p>
+          </td>
+          <td class="px-4 py-3" data-label="Role">
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold {% if u.role == 'creator' %}bg-brand text-white{% else %}bg-gray-100 text-gray-600{% endif %}">{{ u.role|capfirst }}</span>
+            {% if u.is_superuser %}<span class="ml-1 rounded-full bg-ghred/10 px-2 py-1 text-xs font-bold text-ghred">admin</span>{% endif %}
+          </td>
+          <td class="px-4 py-3" data-label="Enrollments">{{ u.enrollment_count|intcomma }}</td>
+          <td class="px-4 py-3" data-label="Courses">{{ u.course_count|intcomma }}</td>
+          <td class="px-4 py-3 whitespace-nowrap text-gray-500" data-label="Joined">{{ u.date_joined|date:"d M Y" }}</td>
+          <td class="px-4 py-3" data-label="Status">
+            {% if u.is_active %}<span class="text-xs font-bold text-green-600">● Active</span>
+            {% else %}<span class="text-xs font-bold text-ghred">● Disabled</span>{% endif %}
+          </td>
+          <td class="no-export px-4 py-3" data-label="">
+            {% if u.is_superuser or u == request.user %}
+              <span class="text-xs text-gray-300">—</span>
+            {% else %}
+              <div class="flex flex-wrap gap-2 md:justify-end">
+                {% if u.role == 'student' %}
+                  <button onclick="askConfirm('Make this user a creator?', `{{ u.email|escapejs }} will be able to publish courses and request payouts. Their enrollments stay untouched.`, '{% url 'console:user_set_role' u.id %}', [{name:'role', value:'creator'}])"
+                          class="rounded-lg border border-brand px-2.5 py-1 text-xs font-semibold text-brand hover:bg-brand-50">Make creator</button>
+                {% else %}
+                  <button onclick="askConfirm('Back to student?', `{{ u.email|escapejs }} will lose creator features. Their courses and profile remain for records.`, '{% url 'console:user_set_role' u.id %}', [{name:'role', value:'student'}])"
+                          class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">Make student</button>
+                {% endif %}
+                <button onclick="askConfirm('{% if u.is_active %}Deactivate{% else %}Reactivate{% endif %} account?', `{% if u.is_active %}{{ u.email|escapejs }} will no longer be able to log in.{% else %}{{ u.email|escapejs }} will be able to log in again.{% endif %}`, '{% url 'console:user_toggle_active' u.id %}')"
+                        class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">{% if u.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+                <button onclick="askConfirm('Delete user permanently?', `This deletes {{ u.email|escapejs }} with all enrollments, courses, sales and reviews. There is no undo.`, '{% url 'console:user_delete' u.id %}', [], true)"
+                        class="rounded-lg border border-ghred/40 px-2.5 py-1 text-xs font-semibold text-ghred hover:bg-ghred/5">Delete</button>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">No users match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

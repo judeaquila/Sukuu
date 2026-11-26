@@ -1,11 +1,17 @@
-{% extends "base.html" %}
+{% extends layout|default:"base.html" %}
 
 {% block title %}Edit Profile — LearnSasa{% endblock %}
+{% block page_title %}Profile{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-  <h1 class="mb-6 text-xl font-bold text-gray-900">Edit Profile</h1>
+<div class="mx-auto max-w-2xl">
+  <a href="{% if user.role == 'creator' %}{% url 'courses:dashboard' %}{% else %}{% url 'accounts:my_learning' %}{% endif %}"
+     class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+    <span aria-hidden="true">←</span><span>Back to {% if user.role == 'creator' %}Creator Studio{% else %}My Learning{% endif %}</span>
+  </a>
+  <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <h1 class="mb-6 text-xl font-bold text-gray-900">Edit Profile</h1>
 
   <form method="post" enctype="multipart/form-data" class="space-y-6">
     {% csrf_token %}
@@ -89,5 +95,6 @@
       </form>
     </div>
   {% endif %}
+  </div>
 </div>
 {% endblock %}

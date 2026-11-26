@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{# Creator Studio app shell: fixed sidebar on desktop, slide-in drawer on mobile. #}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block head %}
+<style>[x-cloak]{display:none!important}</style>
+{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block site_content %}
+<div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false" class="min-h-screen bg-gray-50">
+
+  <!-- Mobile backdrop -->
+  <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
+       class="fixed inset-0 z-30 bg-gray-900/50 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-navy-dark text-gray-300 shadow-xl transition-transform duration-200 ease-out lg:translate-x-0"
+         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+         aria-label="Creator Studio navigation">
+    <div class="flex h-16 items-center justify-between gap-2 border-b border-white/10 px-5">
+      <a href="{% url 'courses:dashboard' %}" class="font-display text-xl font-extrabold tracking-tight text-white">
+        LearnSasa <span class="text-gold">Studio</span>
+      </a>
+      <button type="button" @click="sidebarOpen = false" class="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto p-3 text-sm font-medium">
+      <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-white/40">Studio</p>
+
+      <a href="{% url 'courses:dashboard' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'course_manage' or request.resolver_match.url_name == 'course_update' or request.resolver_match.url_name == 'course_delete' or 'module' in request.resolver_match.url_name or 'lesson' in request.resolver_match.url_name or 'material' in request.resolver_match.url_name %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+        </svg>
+        <span>Overview</span>
+      </a>
+
+      <a href="{% url 'courses:course_create' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'course_create' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>New course</span>
+      </a>
+
+      <a href="{% url 'payments:coupons' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if 'coupon' in request.resolver_match.url_name %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6.75v-.75a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 3 6v4.5a2.25 2.25 0 0 0 2.25 2.25H16.5m0-6h1.5A2.25 2.25 0 0 1 20.25 9v6a2.25 2.25 0 0 1-2.25 2.25h-6.75M16.5 6.75v10.5m0-10.5h.75M6 15.75h.008v.008H6v-.008Z" />
+        </svg>
+        <span>Coupons</span>
+      </a>
+
+      <a href="{% url 'payments:payouts' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'payouts' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
+        </svg>
+        <span>Payouts</span>
+      </a>
+
+      <p class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-widest text-white/40">Account</p>
+
+      <a href="{% url 'accounts:profile_edit' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'profile_edit' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+        </svg>
+        <span>Profile</span>
+      </a>
+
+      <a href="{% url 'accounts:my_learning' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'my_learning' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span>My learning</span>
+      </a>
+
+      <a href="{% url 'accounts:testimonial' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'testimonial' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+        </svg>
+        <span>Testimonial</span>
+      </a>
+    </nav>
+
+    <div class="space-y-1 border-t border-white/10 p-3 text-xs">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-white/10 hover:text-white">
+        <svg class="h-4 w-4 shrink-0 opacity-75" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+        <span>Back to marketplace</span>
+      </a>
+      {% if request.user.is_staff %}
+        <a href="{% url 'console:overview' %}" class="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-white/10 hover:text-white">
+          <span>Admin console</span>
+          <svg class="h-4 w-4 shrink-0 opacity-75" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- Content column -->
+  <div class="flex min-h-screen flex-col lg:pl-64">
+    <header class="sticky top-0 z-20 border-b border-gray-200 bg-white/90 backdrop-blur">
+      <div class="flex items-center gap-3 px-4 py-3 lg:px-8">
+        <button type="button" @click="sidebarOpen = true"
+                class="rounded-lg border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 lg:hidden"
+                aria-label="Open navigation">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+
+        <h1 class="truncate text-lg font-bold text-gray-900">{% block page_title %}Creator Studio{% endblock %}</h1>
+
+        <div class="ml-auto flex items-center gap-2 text-sm">
+          <a href="{% url 'courses:course_create' %}"
+             class="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark sm:inline-flex">
+            <span aria-hidden="true">+</span> New course
+          </a>
+          <details class="relative">
+            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-gray-200 py-1 pl-1 pr-3 hover:bg-gray-50">
+              <span class="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-brand text-xs font-bold text-white">
+                {% if request.user.avatar_url %}
+                  <img src="{{ request.user.avatar_url }}" alt="" class="h-full w-full object-cover">
+                {% else %}
+                  {{ request.user.initial }}
+                {% endif %}
+              </span>
+              <span class="hidden max-w-[160px] truncate font-medium text-gray-600 md:block">{{ request.user.email }}</span>
+              <svg class="h-4 w-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </summary>
+            <div class="absolute right-0 mt-2 w-52 rounded-xl border border-gray-100 bg-white p-1 text-gray-700 shadow-lg">
+              <a href="{% url 'accounts:profile_edit' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Profile</a>
+              <a href="{% url 'accounts:my_learning' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">My learning</a>
+              <a href="{% url 'accounts:testimonial' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Share your testimonial</a>
+              <a href="{% url 'home' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">View marketplace</a>
+              {% if request.user.is_staff %}
+                <a href="{% url 'console:overview' %}" class="block rounded-lg px-3 py-2 font-semibold text-brand hover:bg-brand-50">Admin console</a>
+              {% endif %}
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="block w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50">Log out</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

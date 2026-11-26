@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "historyId": "de0cb710-a041-4a73-9636-9b0ffb8ea409",
+  "currentRevision": "8e58bb56-5cd7-462d-8d8d-dd436f0508f8",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\26\\268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a"
+    },
+    "CLAUDE.md": {
+      "hash": "268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\26\\268ff46777938da818baa92a718571785e9acf2cef2d3ffbacbb93483dcba37a"
+    },
+    "assets/img/favicon.svg": {
+      "hash": "d49b29fc745d36097e71a1c572fb8cda12e2f9a32db7c34fa8094a086a692f0a",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\d4\\d49b29fc745d36097e71a1c572fb8cda12e2f9a32db7c34fa8094a086a692f0a"
+    },
+    "assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.music-cues.json": {
+      "hash": "5c7f0a3f815f7928d4e2cda498cf676752984336e952b066a40448a91ec471e6",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\5c\\5c7f0a3f815f7928d4e2cda498cf676752984336e952b066a40448a91ec471e6"
+    },
+    "assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.music-cues.md": {
+      "hash": "257b97c78fb08c929618d39efd677187f4ce7f44b56cacea5b739718d64552b6",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\25\\257b97c78fb08c929618d39efd677187f4ce7f44b56cacea5b739718d64552b6"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\35\\35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "7c295efe5529351533c9303a93c96186a0ab0d6edd0052de8a39f19d203a7ef2",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\7c\\7c295efe5529351533c9303a93c96186a0ab0d6edd0052de8a39f19d203a7ef2"
+    },
+    "meta.json": {
+      "hash": "0f75235a5785b413d087f7d7a6a15cfbafd3a35dabc03b8f7506e34c783e144f",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\0f\\0f75235a5785b413d087f7d7a6a15cfbafd3a35dabc03b8f7506e34c783e144f"
+    },
+    "package.json": {
+      "hash": "237de5f23f36c3718f5658a9eb70d5847594756b00c24efc25b521853f74b354",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\23\\237de5f23f36c3718f5658a9eb70d5847594756b00c24efc25b521853f74b354"
+    },
+    "assets/music/corporate-bed.mp3": {
+      "hash": "aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f",
+      "content": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\aa\\aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
+    }
+  },
+  "revisions": {
+    "05df742d-1e93-42c4-90e8-c6cb3a2ef791": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794827911038,
+      "endedAt": 1794827911047,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\30\\308e7628134eca381038eccc0ed840e7dbaf36eaa2cb0accd52230898c393e5d",
+          "after": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\dd\\ddc17b2df646e1ec594f63131e1458339cec0e9dac87d4ccde68cdb3d0f501a3"
+        }
+      }
+    },
+    "cc602fbf-a957-465d-944a-2ac76efdc364": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794827971730,
+      "endedAt": 1794827971738,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\dd\\ddc17b2df646e1ec594f63131e1458339cec0e9dac87d4ccde68cdb3d0f501a3",
+          "after": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\96\\9641723fc08fa8ed8e3adcc9544c17b4f9907e43a154f371bb358f935707afee"
+        }
+      }
+    },
+    "8e58bb56-5cd7-462d-8d8d-dd436f0508f8": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1794895493319,
+      "endedAt": 1794895493325,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\96\\9641723fc08fa8ed8e3adcc9544c17b4f9907e43a154f371bb358f935707afee",
+          "after": "C:\\Users\\bbsab\\.cache\\hyperframes\\history\\de0cb710-a041-4a73-9636-9b0ffb8ea409\\blobs\\7c\\7c295efe5529351533c9303a93c96186a0ab0d6edd0052de8a39f19d203a7ef2"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "8e58bb56-5cd7-462d-8d8d-dd436f0508f8",
+      "id": "36fc48fb-5e1d-4756-9646-444724a37696"
+    },
+    "revisions": {
+      "05df742d-1e93-42c4-90e8-c6cb3a2ef791": [
+        {
+          "id": "032c261f-312a-4df5-83e4-684eefcc612b",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794827926575,
+          "contentHash": "cd05b39a092bbd580464c6d5ff3961a67c8e4334955022d9589f97dd326e447d",
+          "revision": "05df742d-1e93-42c4-90e8-c6cb3a2ef791",
+          "inputFingerprint": "c860aa061114f1d60dfc6e1c0486f5c3f81242686cd144a97315520ec71504ca",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "781e9800-3588-419b-b797-addab291c961"
+        }
+      ],
+      "cc602fbf-a957-465d-944a-2ac76efdc364": [
+        {
+          "id": "96d0d975-ff2d-4526-9248-8483ae4b1624",
+          "scope": "project",
+          "report": "C:\\Users\\bbsab\\OneDrive\\Documents\\HOLOGRAM DIGITAL\\ONLINE SCHOOL\\brag-output-2026-11-16-120000\\composition\\.hyperframes\\artifacts\\checks\\96d0d975-ff2d-4526-9248-8483ae4b1624.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794827980606,
+          "contentHash": "5919f57d306400e0021fe2ff7fab142d6b5a4051c5d03d60b6250f9dce72521c",
+          "revision": "cc602fbf-a957-465d-944a-2ac76efdc364",
+          "inputFingerprint": "40ef028650ee79a9d2c39c8eb33ae7f2033dd5780ad9d75d5f841bd86ded66e7",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "8e58bb56-5cd7-462d-8d8d-dd436f0508f8": [
+        {
+          "id": "36fc48fb-5e1d-4756-9646-444724a37696",
+          "scope": "project",
+          "report": "C:\\Users\\bbsab\\OneDrive\\Documents\\HOLOGRAM DIGITAL\\ONLINE SCHOOL\\brag-output-2026-11-16-120000\\composition\\.hyperframes\\artifacts\\checks\\36fc48fb-5e1d-4756-9646-444724a37696.json",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1794895522148,
+          "contentHash": "22a739a9c4e1fa093376a1c5aec51a1f19726bdb7c4fd5166fa7079b58c5fefb",
+          "revision": "8e58bb56-5cd7-462d-8d8d-dd436f0508f8",
+          "inputFingerprint": "4c8e4291c9f315b960b54180f657c222fde533a201f2d3c87e9493d1c718f82c",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "612af5de-0336-4165-b2a7-651ceba43de9",
+        "scope": "project",
+        "report": "C:\\Users\\bbsab\\OneDrive\\Documents\\HOLOGRAM DIGITAL\\ONLINE SCHOOL\\brag-output-2026-11-16-120000\\composition\\.hyperframes\\artifacts\\checks\\612af5de-0336-4165-b2a7-651ceba43de9.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1794827769240,
+        "contentHash": "81cd7c1e0acb9622f0758bd682589b754c3f49d3d9746bc59cdf5cd969ca0620",
+        "revision": null,
+        "inputFingerprint": "593a78552dc0c056f281b77481a7ee47050b209716792788be13a2bf2b029508",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "e9fa6807-2d43-49c1-9088-29a6d08f1e98",
+      "completedAt": 1794895714000,
+      "output": "C:\\Users\\bbsab\\OneDrive\\Documents\\HOLOGRAM DIGITAL\\ONLINE SCHOOL\\brag-output-2026-11-16-120000\\brag.mp4",
+      "status": "completed",
+      "revision": "8e58bb56-5cd7-462d-8d8d-dd436f0508f8"
+    },
+    "retainedRevisions": [
+      "8e58bb56-5cd7-462d-8d8d-dd436f0508f8",
+      "cc602fbf-a957-465d-944a-2ac76efdc364"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

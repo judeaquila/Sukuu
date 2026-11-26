@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>LearnSasa — Brag</title>
+<style>
+  #root { width:1920px; height:1080px; position:relative; overflow:hidden; background:#F3F4F6; }
+</style>
+</head><body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-track-kind="graphics" data-duration="20">
+  <div id="scene-1-hook-host" data-composition-src="compositions/scene-1-hook.html" data-composition-id="scene-1-hook" data-start="0" data-duration="3" data-track-kind="graphics" style="position:absolute;inset:0"></div>
+  <div id="scene-2-enroll-host" data-composition-src="compositions/scene-2-enroll.html" data-composition-id="scene-2-enroll" data-start="3" data-duration="4" data-track-kind="graphics" style="position:absolute;inset:0"></div>
+  <div id="scene-3-community-host" data-composition-src="compositions/scene-3-community.html" data-composition-id="scene-3-community" data-start="7" data-duration="4" data-track-kind="graphics" style="position:absolute;inset:0"></div>
+  <div id="scene-4-earnings-host" data-composition-src="compositions/scene-4-earnings.html" data-composition-id="scene-4-earnings" data-start="11" data-duration="4" data-track-kind="graphics" style="position:absolute;inset:0"></div>
+  <div id="scene-5-outro-host" data-composition-src="compositions/scene-5-outro.html" data-composition-id="scene-5-outro" data-start="15" data-duration="5" data-track-kind="graphics" style="position:absolute;inset:0"></div>
+</div>
+
+<script>
+window.__timelines["root"]=gsap.timeline({paused:true});
+</script>
+
+<!-- Audio: music bed + sparse SFX -->
+<audio id="music" src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3" data-start="0" data-duration="20" data-track-index="10" data-volume="0.5"></audio>
+<audio id="sfx-name" src="assets/sfx/interface/switch3.ogg" data-start="0.05" data-duration="0.7" data-track-index="11" data-volume="0.5"></audio>
+<audio id="sfx-card" src="assets/sfx/interface/switch3.ogg" data-start="3.15" data-duration="0.7" data-track-index="12" data-volume="0.5"></audio>
+</body></html>
