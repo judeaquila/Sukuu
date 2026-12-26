@@ -1,9 +1,3 @@
-"""Course + lesson + enrolment views.
-
-Creators own their dashboard; students see a classroom-style learning area.
-All money movement goes through `payments.paystack`.
-"""
-
 import calendar
 
 from django.conf import settings
@@ -11,25 +5,29 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Q
-from django.http import Http404
+from collections import defaultdict
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from urllib.parse import urlencode
 
 from payments.models import Transaction
 from payments.services import payout_summary
 
 from .forms import CourseForm, LessonForm, MaterialForm, ModuleForm
 from .models import Course, Enrollment, Lesson, LessonProgress, Material, Module, Review, enrollment_for
+from accounts.models import Testimonial
 from .templatetags.extras import span_text
 
+
 PAGE_SIZE = 12
+HOME_FEATURED_LIMIT = 6
 
 
-def home(request):
-    """Marketplace landing page: searchable, filterable course catalogue."""
-    courses = (
+def _build_course_queryset(*, query: str = "", category: str = "", sort: str = "newest"):
+    qs = (
         Course.objects.filter(status=Course.Status.PUBLISHED)
         .select_related("creator")
         .annotate(
@@ -38,26 +36,42 @@ def home(request):
             reviews_count=Count("reviews", distinct=True),
         )
     )
-    query = request.GET.get("q", "").strip()
-    category = request.GET.get("category", "").strip()
-    if query:
-        courses = courses.filter(Q(title__icontains=query) | Q(summary__icontains=query))
-    if category:
-        courses = courses.filter(category=category)
-    courses = courses.order_by("-created")
 
-    paginator = Paginator(courses, PAGE_SIZE)
-    page_obj = paginator.get_page(request.GET.get("page"))
-    from accounts.models import Testimonial
+    if query:
+        qs = qs.filter(
+            Q(title__icontains=query)
+            | Q(summary__icontains=query)
+            | Q(creator__full_name__icontains=query)
+            | Q(creator__email__icontains=query)
+        )
+
+    if category:
+        valid_categories = {value for value, _ in Course.Category.choices}
+        if category in valid_categories:
+            qs = qs.filter(category=category)
+        else:
+            category = ""
+
+    sort_map = {
+        "newest": "-created",
+        "price_asc": "price",
+        "price_desc": "-price",
+        "rating": "-reviews_avg",
+    }
+    qs = qs.order_by(sort_map.get(sort, "-created"), "-id")
+    return qs, category
+
+
+def home(request):
+    """Landing page: value prop, topics, featured courses preview, proof."""
+    featured_courses, _ = _build_course_queryset(sort="newest")
+    featured_courses = list(featured_courses[:HOME_FEATURED_LIMIT])
 
     return render(
         request,
         "courses/home.html",
         {
-            "page_obj": page_obj,
-            "query": query,
-            "category": category,
-            "total_published": paginator.count,
+            "featured_courses": featured_courses,
             "top_categories": [
                 {"value": value, "label": label}
                 for value, label in Course.Category.choices
@@ -66,6 +80,89 @@ def home(request):
                 Testimonial.objects.filter(status=Testimonial.Status.APPROVED)
                 .select_related("user")[:6]
             ),
+        },
+    )
+
+
+def course_list(request):
+    """Editorial catalogue: curated sections grouped by category, no total count."""
+    courses = (
+        Course.objects.filter(status=Course.Status.PUBLISHED)
+        .select_related("creator")
+        .annotate(
+            modules=Count("modules_related", distinct=True),
+            reviews_avg=Avg("reviews__rating"),
+            reviews_count=Count("reviews", distinct=True),
+        )
+        .order_by("-created", "-id")
+    )
+
+    grouped = defaultdict(list)
+    for course in courses:
+        grouped[course.category].append(course)
+
+    category_sections = [
+        {
+            "value": value,
+            "label": label,
+            "courses": grouped[value],
+        }
+        for value, label in Course.Category.choices
+        if grouped.get(value)
+    ]
+
+    return render(
+        request,
+        "courses/course_list.html",
+        {
+            "category_sections": category_sections,
+            "top_categories": [
+                {"value": value, "label": label}
+                for value, label in Course.Category.choices
+            ],
+        },
+    )
+
+
+def course_search(request):
+    """Search & filtered results: shows exact query count + filter bar."""
+    query = request.GET.get("q", "").strip()
+    raw_category = request.GET.get("category", "").strip()
+    sort = request.GET.get("sort", "newest").strip()
+
+    courses, category = _build_course_queryset(
+        query=query,
+        category=raw_category,
+        sort=sort,
+    )
+
+    paginator = Paginator(courses, PAGE_SIZE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    category_labels = dict(Course.Category.choices)
+    params = {}
+    if query:
+        params["q"] = query
+    if category:
+        params["category"] = category
+    if sort and sort != "newest":
+        params["sort"] = sort
+
+    return render(
+        request,
+        "courses/course_search.html",
+        {
+            "page_obj": page_obj,
+            "query": query,
+            "category": category,
+            "category_label": category_labels.get(category, ""),
+            "sort": sort,
+            "base_qs": urlencode(params),
+            "total_results": paginator.count,
+            "top_categories": [
+                {"value": value, "label": label}
+                for value, label in Course.Category.choices
+            ],
         },
     )
 
@@ -442,7 +539,11 @@ def course_create(request):
         course.save()
         messages.success(request, "Course created! Add modules and lessons next.")
         return redirect("courses:course_manage", course.slug)
-    return render(request, "courses/course_form.html", {"form": form, "title": "Create a course"})
+    context = {
+        'form': form,
+        'title': "Create a Course",
+    }
+    return render(request, "courses/course_form.html", context)
 
 
 @login_required
@@ -533,14 +634,31 @@ def module_delete(request, course_slug, pk):
     return render(request, "courses/module_delete.html", {"course": course, "module": module})
 
 
+def _serialize_form_errors(form):
+    return {
+        "non_field_errors": list(form.non_field_errors()),
+        "field_errors": {name: list(errs) for name, errs in form.errors.items()},
+    }
+
+
 @login_required
 def lesson_create(request, course_slug):
     course = _own_course(request.user, course_slug)
     form = LessonForm(request.POST or None, request.FILES or None, course=course)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Lesson added.")
-        return redirect("courses:course_manage", course.slug)
+    is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+    if request.method == "POST":
+        if form.is_valid():
+            form.save()
+            redirect_url = reverse("courses:course_manage", args=[course.slug])
+            if is_ajax:
+                messages.success(request, "Lesson added.")
+                return JsonResponse({"ok": True, "redirect_url": redirect_url})
+            messages.success(request, "Lesson added.")
+            return redirect(redirect_url)
+        if is_ajax:
+            return JsonResponse({"ok": False, **_serialize_form_errors(form)}, status=400)
+
     return render(request, "courses/lesson_form.html", {"form": form, "course": course})
 
 
@@ -549,10 +667,20 @@ def lesson_update(request, course_slug, pk):
     course = _own_course(request.user, course_slug)
     lesson = get_object_or_404(Lesson, module__course=course, pk=pk)
     form = LessonForm(request.POST or None, request.FILES or None, instance=lesson, course=course)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Lesson updated.")
-        return redirect("courses:course_manage", course.slug)
+    is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+
+    if request.method == "POST":
+        if form.is_valid():
+            form.save()
+            redirect_url = reverse("courses:course_manage", args=[course.slug])
+            if is_ajax:
+                messages.success(request, "Lesson updated.")
+                return JsonResponse({"ok": True, "redirect_url": redirect_url})
+            messages.success(request, "Lesson updated.")
+            return redirect(redirect_url)
+        if is_ajax:
+            return JsonResponse({"ok": False, **_serialize_form_errors(form)}, status=400)
+
     return render(
         request,
         "courses/lesson_form.html",

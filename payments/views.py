@@ -325,7 +325,7 @@ def payouts(request):
                     withdrawal.save()
                     messages.success(
                         request,
-                        "Payout requested! The LearnSasa team will process it shortly — you can cancel it until it's sent.",
+                        "Payout requested! The LearnSasa team will process it shortly. You can cancel it until it's sent.",
                     )
                     return redirect("payments:payouts")
             else:
@@ -367,15 +367,15 @@ def _verify_and_link_account(request, account, is_new):
             try:
                 PaystackAPI().delete_transfer_recipient(old_code)
             except PaystackPayoutError as exc:
-                messages.warning(request, f"Old Paystack recipient could not be deleted ({exc}).")
+                messages.warning(request, f"Old Recipient could not be deleted ({exc}).")
         code, error = ensure_paystack_recipient(account)
         if error:
             messages.warning(
                 request,
-                f"Account saved. Paystack recipient not created ({error}) — the platform will settle this account manually.",
+                f"Account saved. Recipient not created ({error}). LearnSasa will settle this account manually.",
             )
         else:
-            messages.success(request, f"{account.provider_name} account saved and linked to Paystack!")
+            messages.success(request, f"{account.provider_name} account saved and linked!")
 
     api = PaystackAPI()
     if account.kind == PayoutAccount.Kind.BANK:
@@ -390,14 +390,14 @@ def _verify_and_link_account(request, account, is_new):
                 if is_new:
                     messages.error(
                         request,
-                        f"Paystack couldn't auto-verify that account ({exc}). "
+                        f"We couldn't auto-verify the account ({exc}). "
                         "Type the registered account name to save it.",
                     )
                     return
             if is_new:
                 messages.warning(
                     request,
-                    f"Saved without Paystack auto-verification ({exc}) — "
+                    f"Saved without auto-verification ({exc}) — "
                     "the name is taken as you entered it.",
                 )
             else:
@@ -423,7 +423,7 @@ def payout_account_delete(request, pk):
         except PaystackPayoutError as exc:
             messages.warning(
                 request,
-                f"Payout account removed locally, but the Paystack recipient could not be deleted ({exc}).",
+                f"Payout account removed locally, but the Recipient could not be deleted ({exc}).",
             )
     account.is_active = False
     account.recipient_code = ""
@@ -439,7 +439,7 @@ def payout_account_verify(request):
     provider = request.GET.get("provider_code", "").strip()
     number = request.GET.get("account_number", "").strip()
     if not provider or not number:
-        return JsonResponse({"error": "Enter the bank and account number first."})
+        return JsonResponse({"error": "Enter the Bank and Account Number first."})
     try:
         name = PaystackAPI().resolve_account_number(
             account_number=number, bank_code=provider
@@ -458,8 +458,8 @@ def payout_request_cancel(request, pk):
     )
     withdrawal.status = Withdrawal.Status.REJECTED
     withdrawal.paid_via = Withdrawal.PaidVia.MANUAL
-    withdrawal.note = "Cancelled by creator"
+    withdrawal.note = "Cancelled by Creator"
     withdrawal.processed_at = timezone.now()
     withdrawal.save(update_fields=["status", "paid_via", "note", "processed_at"])
-    messages.info(request, "Payout request cancelled — the funds are back in your balance.")
+    messages.info(request, "Payout request cancelled. The funds are back in your balance.")
     return redirect("payments:payouts")

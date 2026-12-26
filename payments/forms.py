@@ -126,7 +126,7 @@ class CouponForm(forms.ModelForm):
     class Meta:
         model = Coupon
         fields = ("code", "kind", "course", "max_redemptions", "expires_at", "is_active")
-        labels = {"max_redemptions": "Maximum redemptions"}
+        labels = {"max_redemptions": "Maximum Redemptions"}
 
     def __init__(self, *args, creator=None, **kwargs):
         super().__init__(*args, **kwargs)

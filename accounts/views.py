@@ -53,7 +53,7 @@ def signup(request):
             user = form.save()
             auth_login(request, user)
             messages.success(
-                request, f"Akwaaba! Welcome to the school, {user.full_name or user.email}!"
+                request, f"Akwaaba! Welcome to LearnSasa, {user.full_name or user.email}!"
             )
             return redirect(_next_url(request) or _post_login_url(user))
     else:

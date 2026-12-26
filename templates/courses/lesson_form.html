@@ -13,26 +13,207 @@
     Use a YouTube/Vimeo <strong>link</strong>, or upload your own video file (plus an optional
     audio version). Students with paid access see everything. Mark lessons as free previews to sell the course.
   </p>
-  <form method="post" enctype="multipart/form-data" class="mt-6 space-y-4 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+
+  <form id="lesson-form" method="post" enctype="multipart/form-data"
+        data-upload-url="{{ request.get_full_path }}"
+        class="mt-6 space-y-4 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
     {% csrf_token %}
+    <div id="non-field-errors" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
     {% for field in form %}
-      <div>
+      <div data-field-wrapper="{{ field.html_name }}">
         <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-semibold">{{ field.label }}</label>
         {{ field }}
         {% if field.help_text %}<p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>{% endif %}
-        {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
-        {% if field.name == 'video_file' and lesson.video_file %}
+        <div class="js-field-errors space-y-1">
+          {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        {% if field.name == 'video_file' and lesson and lesson.video_file %}
           <p class="mt-1 text-xs text-green-700">📎 Current file: {{ lesson.video_file.name }}. Choose a new file to replace it.</p>
         {% endif %}
-        {% if field.name == 'audio_file' and lesson.audio_file %}
+        {% if field.name == 'audio_file' and lesson and lesson.audio_file %}
           <p class="mt-1 text-xs text-green-700">📎 Current file: {{ lesson.audio_file.name }}. Choose a new file to replace it.</p>
         {% endif %}
       </div>
     {% endfor %}
-    <div class="flex items-center gap-3">
-      <button class="rounded-xl bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">{% if lesson %}Save Changes{% else %}Add Lesson{% endif %}</button>
+
+    <!-- YouTube-style Upload Progress Panel -->
+    <div id="upload-progress-box" class="hidden rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+      <div class="flex items-center justify-between gap-3 text-sm font-semibold text-gray-900">
+        <span id="upload-status-text">Uploading lesson…</span>
+        <span id="upload-percent" class="tabular-nums text-brand">0%</span>
+      </div>
+      <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-indigo-100">
+        <div id="upload-progress-bar" class="h-full w-0 rounded-full bg-brand transition-[width] duration-150"></div>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+        <span id="upload-bytes" class="tabular-nums">0 MB / 0 MB</span>
+        <span id="upload-speed" class="tabular-nums"></span>
+        <button type="button" id="cancel-upload-btn" class="font-semibold text-red-600 hover:underline">Cancel upload</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-1">
+      <button id="submit-lesson-btn" type="submit" class="rounded-xl bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">
+        {% if lesson %}Save Changes{% else %}Add Lesson{% endif %}
+      </button>
       <a href="{% url 'courses:course_manage' course.slug %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Cancel</a>
     </div>
   </form>
 </div>
+
+<script>
+(function () {
+  const form = document.getElementById("lesson-form");
+  if (!form || !window.XMLHttpRequest) return;
+
+  const submitBtn = document.getElementById("submit-lesson-btn");
+  const progressBox = document.getElementById("upload-progress-box");
+  const progressBar = document.getElementById("upload-progress-bar");
+  const percentEl = document.getElementById("upload-percent");
+  const statusEl = document.getElementById("upload-status-text");
+  const bytesEl = document.getElementById("upload-bytes");
+  const speedEl = document.getElementById("upload-speed");
+  const cancelBtn = document.getElementById("cancel-upload-btn");
+  const nonFieldBox = document.getElementById("non-field-errors");
+
+  let activeXhr = null;
+
+  function formatMB(bytes) {
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function clearErrors() {
+    nonFieldBox.classList.add("hidden");
+    nonFieldBox.textContent = "";
+    form.querySelectorAll(".js-field-errors").forEach((el) => { el.innerHTML = ""; });
+  }
+
+  function showServerErrors(payload) {
+    clearErrors();
+    if (payload && Array.isArray(payload.non_field_errors) && payload.non_field_errors.length) {
+      nonFieldBox.textContent = payload.non_field_errors.join(" ");
+      nonFieldBox.classList.remove("hidden");
+    }
+    if (payload && payload.field_errors) {
+      Object.entries(payload.field_errors).forEach(([fieldName, errors]) => {
+        const wrapper = form.querySelector(`[data-field-wrapper="${fieldName}"] .js-field-errors`);
+        if (wrapper) {
+          wrapper.innerHTML = errors.map((e) => `<p class="mt-1 text-xs text-red-600">${e}</p>`).join("");
+        }
+      });
+    }
+  }
+
+  function setBusy(busy) {
+    submitBtn.disabled = busy;
+    submitBtn.classList.toggle("opacity-60", busy);
+    submitBtn.classList.toggle("cursor-not-allowed", busy);
+  }
+
+  cancelBtn.addEventListener("click", function () {
+    if (activeXhr) {
+      activeXhr.abort();
+    }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearErrors();
+
+    const formData = new FormData(form);
+    const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    const xhr = new XMLHttpRequest();
+    activeXhr = xhr;
+
+    const startedAt = performance.now();
+    let lastLoaded = 0;
+    let lastTime = startedAt;
+
+    progressBox.classList.remove("hidden");
+    progressBar.style.width = "0%";
+    percentEl.textContent = "0%";
+    statusEl.textContent = "Uploading lesson…";
+    bytesEl.textContent = "";
+    speedEl.textContent = "";
+    setBusy(true);
+
+    xhr.open("POST", form.dataset.uploadUrl || window.location.href, true);
+    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    if (csrfInput) {
+      xhr.setRequestHeader("X-CSRFToken", csrfInput.value);
+    }
+
+    xhr.upload.onprogress = function (event) {
+      if (!event.lengthComputable) return;
+      const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
+      progressBar.style.width = pct + "%";
+      percentEl.textContent = pct + "%";
+      bytesEl.textContent = `${formatMB(event.loaded)} / ${formatMB(event.total)}`;
+
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000;
+      if (dt >= 0.35) {
+        const bps = (event.loaded - lastLoaded) / dt;
+        speedEl.textContent = `${formatMB(bps)}/s`;
+        lastLoaded = event.loaded;
+        lastTime = now;
+      }
+      if (pct === 100) {
+        statusEl.textContent = "Processing file on server…";
+      }
+    };
+
+    xhr.onload = function () {
+      activeXhr = null;
+      let data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (_) {}
+
+      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok) {
+        progressBar.style.width = "100%";
+        percentEl.textContent = "100%";
+        statusEl.textContent = "Done! Redirecting…";
+        window.location.href = data.redirect_url;
+        return;
+      }
+
+      setBusy(false);
+      if (xhr.status === 400 && data) {
+        statusEl.textContent = "Please fix the highlighted fields.";
+        showServerErrors(data);
+        return;
+      }
+
+      if (xhr.status === 413) {
+        statusEl.textContent = "Upload rejected: file exceeds the server's maximum upload size.";
+      } else if (xhr.status === 502 || xhr.status === 504) {
+        statusEl.textContent = "Upload timed out on the server. Try a smaller file or a video link.";
+      } else {
+        statusEl.textContent = `Upload failed (HTTP ${xhr.status || "error"}).`;
+      }
+      nonFieldBox.textContent = statusEl.textContent;
+      nonFieldBox.classList.remove("hidden");
+    };
+
+    xhr.onerror = function () {
+      activeXhr = null;
+      setBusy(false);
+      statusEl.textContent = "Network interrupted while uploading.";
+      nonFieldBox.textContent = "Connection dropped before the upload completed. Check your internet and try again.";
+      nonFieldBox.classList.remove("hidden");
+    };
+
+    xhr.onabort = function () {
+      activeXhr = null;
+      setBusy(false);
+      progressBar.style.width = "0%";
+      percentEl.textContent = "0%";
+      statusEl.textContent = "Upload cancelled.";
+      speedEl.textContent = "";
+    };
+
+    xhr.send(formData);
+  });
+})();
+</script>
 {% endblock %}

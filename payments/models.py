@@ -35,7 +35,7 @@ class Transaction(models.Model):
     platform_fee_minor = models.PositiveIntegerField(default=0, help_text="Platform commission, in pesewas")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     paystack_id = models.CharField(max_length=64, blank=True)
-    payment_channel = models.CharField(max_length=40, blank=True, help_text="card / momo / bank …")
+    payment_channel = models.CharField(max_length=40, blank=True, help_text="Mobile Money / Bank")
     raw_response = models.JSONField(blank=True, null=True)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
@@ -48,7 +48,6 @@ class Transaction(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.platform_fee_minor and self.status == self.Status.SUCCESS:
-            # 10% (configurable) commission on each sale → rest is the creator's earnings
             self.platform_fee_minor = (
                 self.amount_minor * settings.PLATFORM_COMMISSION_PERCENT // 100
             )
@@ -76,25 +75,25 @@ class PayoutAccount(models.Model):
     """Where a creator wants their money sent: Mobile Money or bank account."""
 
     class Kind(models.TextChoices):
-        MOMO = "momo", "Mobile Money"
-        BANK = "bank", "Bank account"
+        MOMO = "Momo", "Mobile Money"
+        BANK = "Bank", "Bank Account"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="payout_accounts")
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.MOMO)
     provider_code = models.CharField(
         max_length=20,
-        help_text="Paystack bank/provider code, e.g. mtn, vod, atl for MoMo, or the bank's code",
+        help_text="Bank/Mobile provider code, e.g. MTN, TEL, ATL for MoMo, or the bank's code",
     )
     provider_name = models.CharField(max_length=80, help_text="Display name, e.g. MTN Mobile Money")
-    account_number = models.CharField(max_length=20, help_text="MoMo number or bank account number")
-    account_name = models.CharField(max_length=80, default="", blank=True, help_text="Registered name on the account")
+    account_number = models.CharField(max_length=20, help_text="MoMo number or Bank Account number")
+    account_name = models.CharField(max_length=80, default="", blank=True, help_text="Registered Name on the Account")
     verified_name = models.CharField(
         max_length=80, blank=True,
-        help_text="Account name resolved from Paystack (bank accounts are verified before saving)",
+        help_text="Bank Account names are automatically verified",
     )
     recipient_code = models.CharField(
         max_length=40, blank=True,
-        help_text="Paystack transfer recipient code (auto-created when the API is configured)",
+        help_text="Transfer recipient code (auto-created)",
     )
     is_active = models.BooleanField(default=True)
     created = models.DateTimeField(auto_now_add=True)
@@ -114,14 +113,14 @@ class Withdrawal(models.Model):
     """A creator payout request. The platform settles it manually or via Paystack Transfers."""
 
     class Status(models.TextChoices):
-        REQUESTED = "requested", "Requested"
-        PROCESSING = "processing", "Processing (Paystack transfer initiated)"
-        PAID = "paid", "Paid"
-        REJECTED = "rejected", "Rejected"
+        REQUESTED = "Requested", "Requested"
+        PROCESSING = "Processing", "Processing (Transfer initiated)"
+        PAID = "Paid", "Paid"
+        REJECTED = "Rejected", "Rejected"
 
     class PaidVia(models.TextChoices):
-        MANUAL = "manual", "Manual (outside Paystack)"
-        PAYSTACK = "paystack", "Paystack Transfer"
+        MANUAL = "Manual", "Manual"
+        PAYSTACK = "Paystack", "Transfer"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="withdrawals")
     amount_minor = models.PositiveIntegerField(help_text="Payout amount, in pesewas")
@@ -172,8 +171,8 @@ class Coupon(models.Model):
     """
 
     class Kind(models.TextChoices):
-        PERCENT = "percent", "Percentage off"
-        AMOUNT = "amount", "Fixed amount off (GHS)"
+        PERCENT = "Percent", "Percentage off"
+        AMOUNT = "Amount", "Fixed amount off (GHS)"
 
     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name="coupons")
     course = models.ForeignKey(

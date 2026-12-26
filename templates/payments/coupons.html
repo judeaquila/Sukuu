@@ -1,13 +1,13 @@
 {% extends "creator/base.html" %}
 {% load extras %}
-{% block title %}Coupons — LearnSasa{% endblock %}
+{% block title %}Create Discount Coupons for Your Courses{% endblock %}
 {% block page_title %}Coupons{% endblock %}
 {% block content %}
 
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div>
-    <a href="{% url 'courses:dashboard' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">← Creator Studio</a>
-    <h1 class="mt-1 text-2xl font-extrabold">🎟️ Discount Coupons</h1>
+    <a href="{% url 'courses:dashboard' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">← Dashboard Overview</a>
+    <h1 class="mt-1 text-2xl font-extrabold">Discount Coupons</h1>
     <p class="mt-1 text-sm text-gray-500">Share codes with your audience. Students apply them at checkout and the saving is taken off your list price.</p>
   </div>
 </div>
@@ -57,7 +57,7 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="mt-3 text-sm text-gray-500">No coupons yet. Create your first discount coupon below.</p>
+        <p class="mt-3 text-sm text-gray-500">No coupons yet. Create your first discount coupon.</p>
       {% endif %}
     </div>
   </div>
@@ -76,12 +76,12 @@
 
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
-          <label class="mb-1 block text-xs font-semibold">Code</label>
+          <label class="mb-1 block text-xs font-semibold">Coupon Code</label>
           {{ coupon_form.code }}
           {% for error in coupon_form.code.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold">Type</label>
+          <label class="mb-1 block text-xs font-semibold">Coupon Type</label>
           {{ coupon_form.kind }}
         </div>
       </div>
@@ -92,23 +92,23 @@
         {% for error in coupon_form.value.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
       </div>
       <div>
-        <label class="mb-1 block text-xs font-semibold">Applies to</label>
+        <label class="mb-1 block text-xs font-semibold">Applies To</label>
         {{ coupon_form.course }}
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
         <div>
           <label class="mb-1 block text-xs font-semibold">{{ coupon_form.max_redemptions.label }}</label>
           {{ coupon_form.max_redemptions }}
-          <p class="mt-1 text-xs text-gray-400">Empty = unlimited</p>
+          <p class="mt-1 text-xs text-gray-400">Leave empty for unlimited redemptions</p>
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold">Expires</label>
+          <label class="mb-1 block text-xs font-semibold">Coupon Expiry Date</label>
           {{ coupon_form.expires_at }}
         </div>
       </div>
       <div class="flex items-center gap-2">
         {{ coupon_form.is_active }}
-        <label for="{{ coupon_form.is_active.id_for_label }}" class="text-xs font-semibold">Active (students can redeem)</label>
+        <label for="{{ coupon_form.is_active.id_for_label }}" class="text-xs font-semibold">Active (Students can redeem)</label>
       </div>
       {% if coupon_form.non_field_errors %}<p class="text-xs text-red-600">{{ coupon_form.non_field_errors }}</p>{% endif %}
       <div class="flex items-center gap-3">

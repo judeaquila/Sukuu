@@ -9,46 +9,46 @@ class Course(models.Model):
     """A paid or free course created and marketed by a creator."""
 
     class Status(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        PUBLISHED = "published", "Published"
+        DRAFT = "Draft", "Draft"
+        PUBLISHED = "Published", "Published"
 
     class Category(models.TextChoices):
-        BUSINESS = "business", "Business & Entrepreneurship"
-        TECH = "tech", "Technology & Software"
-        DESIGN = "design", "Design, Graphics & Video"
-        MARKETING = "marketing", "Digital Marketing"
-        AGRICULTURE = "agriculture", "Agriculture & Agribusiness"
-        FASHION = "fashion", "Fashion & Beauty"
-        ARTS = "arts", "Music & Creative Arts"
-        FINANCE = "finance", "Personal Finance & Investing"
-        HEALTH = "health", "Health & Wellness"
-        EDUCATION = "education", "Education & Teaching"
-        TRADES = "trades", "Trades & Handicrafts"
-        LANGUAGES = "languages", "Language & Communication"
-        COOKING = "cooking", "Cooking & Food"
-        OTHER = "other", "Other"
+        BUSINESS = "Business", "Business & Entrepreneurship"
+        TECH = "Tech", "Technology & Software"
+        DESIGN = "Design", "Design, Graphics & Video"
+        MARKETING = "Marketing", "Digital Marketing"
+        AGRICULTURE = "Agriculture", "Agriculture & Agribusiness"
+        FASHION = "Fashion", "Fashion & Beauty"
+        ARTS = "Arts", "Music & Creative Arts"
+        FINANCE = "Finance", "Personal Finance & Investing"
+        HEALTH = "Health", "Health & Wellness"
+        EDUCATION = "Education", "Education & Teaching"
+        TRADES = "Trades", "Trades & Handicrafts"
+        LANGUAGES = "Languages", "Language & Communication"
+        COOKING = "Cooking", "Cooking & Food"
+        OTHER = "Other", "Other"
 
     class Level(models.TextChoices):
-        BEGINNER = "beginner", "Beginner"
-        INTERMEDIATE = "intermediate", "Intermediate"
-        ADVANCED = "advanced", "Advanced"
+        BEGINNER = "Beginner", "Beginner"
+        INTERMEDIATE = "Intermediate", "Intermediate"
+        ADVANCED = "Advanced", "Advanced"
 
     creator = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="courses"
     )
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=200, verbose_name="Course Title")
     slug = models.SlugField(max_length=220, unique=True, blank=True, allow_unicode=False)
-    summary = models.CharField(max_length=200, help_text="One-liner shown on the marketplace card")
-    description = models.TextField(blank=True)
-    category = models.CharField(max_length=30, choices=Category.choices, default=Category.OTHER)
-    level = models.CharField(max_length=20, choices=Level.choices, default=Level.BEGINNER)
-    cover_image = models.ImageField(upload_to="covers/", blank=True, null=True)
+    summary = models.CharField(max_length=200, help_text="One-liner shown on the marketplace card", verbose_name="Course Summary")
+    description = models.TextField(blank=True,  verbose_name="Course Description")
+    category = models.CharField(max_length=30, choices=Category.choices, default=Category.OTHER, verbose_name="Select Course Category")
+    level = models.CharField(max_length=20, choices=Level.choices, default=Level.BEGINNER, verbose_name="Select Course Level")
+    cover_image = models.ImageField(upload_to="covers/", blank=True, null=True, verbose_name="Upload a Cover Image")
     # Price in major GHS units; 0 means free.
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="GHS. Set 0 to make it free.")
-    # Compare-at ("old") price shown struck-through when it's above the price.
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="GHS. Set 0 to make it free.", verbose_name="Course Current Price")
     original_price = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True,
         help_text="Old (compare-at) price for promos — shown struck-through when higher than the price.",
+        verbose_name="Course Original/Old Price"
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
     created = models.DateTimeField(auto_now_add=True)

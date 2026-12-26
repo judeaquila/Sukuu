@@ -6,6 +6,8 @@ app_name = "courses"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("courses/", views.course_list, name="course_list"),
+    path("search/", views.course_search, name="course_search"),
     # Creator dashboard
     path("dashboard/", views.dashboard, name="dashboard"),
     path("create/", views.course_create, name="course_create"),

@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-2xl space-y-6">
   <a href="{% if user.role == 'creator' %}{% url 'courses:dashboard' %}{% else %}{% url 'accounts:my_learning' %}{% endif %}"
      class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
-    <span aria-hidden="true">←</span><span>Back to {% if user.role == 'creator' %}Creator Studio{% else %}My Learning{% endif %}</span>
+    <span aria-hidden="true">←</span><span>{% if user.role == 'creator' %}Dashboard Overview{% else %}My Learning{% endif %}</span>
   </a>
   <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
     <span class="text-xs font-bold uppercase tracking-wider text-brand">Testimonial</span>

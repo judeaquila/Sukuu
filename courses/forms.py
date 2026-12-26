@@ -41,7 +41,7 @@ class CourseForm(BootstrapFormMixin, forms.ModelForm):
             "Use the discount calculator below to set old/new prices."
         )
         self.fields["original_price"].help_text = (
-            "The old price shown crossed out. Leave empty unless you're running a promo."
+            "This price will be shown but crossed out. Leave empty unless you're running a promo."
         )
 
     def clean(self):

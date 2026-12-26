@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load extras humanize %}
+
+{% block title %}
+  {% if query %}
+    Search: "{{ query }}"
+  {% elif category_label %}
+    {{ category_label }} Courses
+  {% else %}
+    Search Courses
+  {% endif %}
+{% endblock %}
+
+{% block meta_description %}Search and filter practical courses and private communities on LearnSasa by keyword, topic, rating, or price.{% endblock %}
+
+{% block site_content %}
+<section class="bg-white py-10 md:py-14">
+  <div class="mx-auto max-w-6xl px-4 md:px-6">
+    <!-- Result Count Header -->
+    <div class="border-b border-gray-200/80 pb-6">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <h1 class="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+            {{ total_results|intcomma }} result{{ total_results|pluralize }}
+          </h1>
+          <p class="mt-1 text-sm text-gray-500">
+            {% if query and category_label %}
+              Showing matches for &ldquo;{{ query }}&rdquo; in {{ category_label }}.
+            {% elif query %}
+              Showing matches for &ldquo;{{ query }}&rdquo;.
+            {% elif category_label %}
+              Showing courses in {{ category_label }}.
+            {% else %}
+              Filtered course results across LearnSasa.
+            {% endif %}
+          </p>
+        </div>
+
+        <a href="{% url 'courses:course_list' %}" class="text-sm font-semibold text-brand hover:underline">
+          &larr; Browse curated catalogue
+        </a>
+      </div>
+
+      <!-- Filter & Sort Controls -->
+      <form method="get" action="{% url 'courses:course_search' %}" class="mt-5 flex flex-wrap items-center gap-2.5 text-sm">
+        <div class="relative min-w-[220px] flex-1 sm:max-w-sm">
+          <label for="search-q" class="sr-only">Keyword search</label>
+          <input id="search-q" type="search" name="q" value="{{ query }}"
+                 placeholder="Search title, topic, or instructor…"
+                 class="w-full rounded-xl border border-gray-300 bg-slate-50 px-3.5 py-2.5 text-gray-900 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20">
+        </div>
+
+        <label for="search-category" class="sr-only">Category</label>
+        <select id="search-category" name="category"
+                class="rounded-xl border border-gray-300 bg-slate-50 px-3.5 py-2.5 text-gray-900 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20">
+          <option value="">All categories</option>
+          {% for cat in top_categories %}
+            <option value="{{ cat.value }}" {% if cat.value == category %}selected{% endif %}>{{ cat.label }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="search-sort" class="sr-only">Sort order</label>
+        <select id="search-sort" name="sort"
+                class="rounded-xl border border-gray-300 bg-slate-50 px-3.5 py-2.5 text-gray-900 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20">
+          <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+          <option value="rating" {% if sort == "rating" %}selected{% endif %}>Highest rated</option>
+          <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to high</option>
+          <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to low</option>
+        </select>
+
+        <button type="submit"
+                class="rounded-xl bg-brand px-5 py-2.5 font-semibold text-white transition hover:bg-brand-dark">
+          Apply
+        </button>
+
+        {% if query or category or sort != "newest" %}
+          <a href="{% url 'courses:course_search' %}"
+             class="rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">
+            Clear all
+          </a>
+        {% endif %}
+      </form>
+
+      <!-- Active Filter Pills -->
+      {% if query or category_label %}
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold uppercase tracking-wider text-gray-400">Active filters:</span>
+          {% if query %}
+            <a href="{% url 'courses:course_search' %}{% if category or sort != 'newest' %}?{% if category %}category={{ category|urlencode }}{% endif %}{% if category and sort != 'newest' %}&amp;{% endif %}{% if sort != 'newest' %}sort={{ sort|urlencode }}{% endif %}{% endif %}"
+               class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand hover:bg-brand/15">
+              Query: &ldquo;{{ query }}&rdquo; <span aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+          {% if category_label %}
+            <a href="{% url 'courses:course_search' %}{% if query or sort != 'newest' %}?{% if query %}q={{ query|urlencode }}{% endif %}{% if query and sort != 'newest' %}&amp;{% endif %}{% if sort != 'newest' %}sort={{ sort|urlencode }}{% endif %}{% endif %}"
+               class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand hover:bg-brand/15">
+              {{ category_label }} <span aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Results Grid -->
+    <div class="mt-8">
+      {% if page_obj.object_list %}
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {% for course in page_obj.object_list %}
+            {% include "courses/_course_card.html" with course=course %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <nav aria-label="Search results pagination" class="mt-10 flex items-center justify-center gap-3 text-sm font-medium">
+            {% if page_obj.has_previous %}
+              <a href="?{% if base_qs %}{{ base_qs }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                 class="rounded-xl border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50">&larr; Prev</a>
+            {% endif %}
+            <span class="px-3 py-2 text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+              <a href="?{% if base_qs %}{{ base_qs }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                 class="rounded-xl border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50">Next &rarr;</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="rounded-2xl border border-dashed border-gray-300 bg-slate-50 p-12 text-center text-gray-500">
+          <p class="text-lg font-semibold text-gray-800">No matching courses found</p>
+          <p class="mt-1 text-sm">Try a broader keyword, clear a filter, or explore the full catalogue.</p>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <a href="{% url 'courses:course_search' %}"
+               class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+              Reset filters
+            </a>
+            <a href="{% url 'courses:course_list' %}"
+               class="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+              Browse all courses
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -97,7 +97,7 @@ class TestimonialForm(forms.ModelForm):
                 "outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             ).strip()
         self.fields["body"].help_text = (
-            "Short and personal works best — 2 to 4 sentences, max 600 characters."
+            "Share how LearnSasa has benefited you in 600 characters or less."
         )
         self.fields["role_label"].required = False
 
