@@ -164,7 +164,7 @@
         return;
       }
       priceInput.value = newPrice.toFixed(2);
-      setHint("✓ New price: GH₵" + newPrice.toFixed(2) + " (old GH₵" + oldPrice.toFixed(2) + "). Save to apply.", "success");
+      setHint("New price: GH₵" + newPrice.toFixed(2) + " (old GH₵" + oldPrice.toFixed(2) + "). Save to apply.", "success");
     });
 
     document.getElementById("calc-old").addEventListener("click", function () {
@@ -177,7 +177,7 @@
       else if (a) oldPrice = Math.round((price + a) * 100) / 100;
       else { setHint("Enter a % off or a GH₵ amount first.", "error"); return; }
       oldInput.value = oldPrice.toFixed(2);
-      setHint("✓ Old price: GH₵" + oldPrice.toFixed(2) + " (new GH₵" + price.toFixed(2) + "). Save to apply.", "success");
+      setHint("Old price: GH₵" + oldPrice.toFixed(2) + " (new GH₵" + price.toFixed(2) + "). Save to apply.", "success");
     });
 
     if (resetBtn) {

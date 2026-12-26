@@ -152,11 +152,12 @@ class PaystackAPI:
     def create_transfer_recipient(self, *, name, account_number, bank_code, kind=None):
         """Create a transfer recipient on Paystack.
 
-        kind: "momo" → type mobile_money; "bank" → type ghipss (Ghanaian bank).
+        kind: "momo" (or PayoutAccount.Kind.MOMO) → type mobile_money;
+        "bank" (or PayoutAccount.Kind.BANK) → type ghipss (Ghanaian bank).
         Returns (recipient_code, account_name) — account_name may be empty
         (Paystack only resolves it in some cases, e.g. sometimes for MoMo).
         """
-        recipient_type = "mobile_money" if (kind or KIND_MOMO) == KIND_MOMO else "ghipss"
+        recipient_type = "mobile_money" if (kind or KIND_MOMO).lower() == KIND_MOMO else "ghipss"
         payload = {
             "type": recipient_type,
             "name": name,

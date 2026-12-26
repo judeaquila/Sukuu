@@ -18,7 +18,7 @@
     {% if q or role %}<a href="{% url 'console:users' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
   </form>
   <button onclick="exportTable('data-table', 'learnsasa-users')"
-          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">{% icon "download" "mr-1.5 h-4 w-4" %}Export Excel</button>
 </div>
 
 <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
@@ -49,8 +49,8 @@
           <td class="px-4 py-3" data-label="Courses">{{ u.course_count|intcomma }}</td>
           <td class="px-4 py-3 whitespace-nowrap text-gray-500" data-label="Joined">{{ u.date_joined|date:"d M Y" }}</td>
           <td class="px-4 py-3" data-label="Status">
-            {% if u.is_active %}<span class="text-xs font-bold text-green-600">● Active</span>
-            {% else %}<span class="text-xs font-bold text-ghred">● Disabled</span>{% endif %}
+            {% if u.is_active %}<span class="inline-flex items-center gap-1.5 text-xs font-bold text-green-600"><span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>Active</span>
+            {% else %}<span class="inline-flex items-center gap-1.5 text-xs font-bold text-ghred"><span class="h-1.5 w-1.5 rounded-full bg-ghred"></span>Disabled</span>{% endif %}
           </td>
           <td class="no-export px-4 py-3" data-label="">
             {% if u.is_superuser or u == request.user %}

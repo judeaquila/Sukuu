@@ -19,7 +19,7 @@
           {% if course.cover_image %}
             <img src="{{ course.cover_image.url }}" alt="" class="h-24 w-24 rounded-2xl object-cover shadow-lg">
           {% else %}
-            <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-light text-5xl">🎧</div>
+            <div class="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-light text-white">{% icon "headphones" "h-10 w-10" %}</div>
           {% endif %}
           <p class="text-sm font-semibold text-white/80">Audio lesson. Listen here or download below</p>
           <audio controls preload="metadata" src="{{ lesson.audio_file.url }}" class="w-full max-w-xl"></audio>
@@ -49,9 +49,9 @@
         {% if enrollment and not is_creator %}
           <form method="post" action="{% url 'courses:lesson_toggle_complete' course.slug lesson.slug %}">
             {% csrf_token %}
-            <button class="rounded-xl px-4 py-2.5 text-sm font-semibold
+            <button class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold
               {% if lesson.slug in completed_slugs %}bg-green-100 text-green-700 hover:bg-green-200{% else %}bg-brand text-white hover:bg-brand-dark{% endif %}">
-              {% if lesson.slug in completed_slugs %}✓ Completed (Undo){% else %}Mark Complete{% endif %}
+              {% if lesson.slug in completed_slugs %}{% icon "check" "h-4 w-4" %}Completed (Undo){% else %}Mark Complete{% endif %}
             </button>
           </form>
         {% endif %}
@@ -64,13 +64,13 @@
       {% if enrollment or is_creator %}
         {% if lesson.video_file or lesson.audio_file %}
           <div class="mt-5 border-t border-gray-100 pt-5">
-            <h3 class="text-sm font-bold text-gray-800">📀 Lesson Media</h3>
+            <h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800">{% icon "disc" "h-4 w-4 text-brand" %}Lesson Media</h3>
             <ul class="mt-2 space-y-1.5 text-sm">
               {% if lesson.video_file %}
-                <li><a href="{{ lesson.video_file.url }}" download class="text-brand font-semibold hover:underline">⬇️ Download Video ({{ lesson.video_file.name|truncatechars:40 }})</a></li>
+                <li><a href="{{ lesson.video_file.url }}" download class="inline-flex items-center gap-1.5 text-brand font-semibold hover:underline">{% icon "download" "h-4 w-4" %}Download Video ({{ lesson.video_file.name|truncatechars:40 }})</a></li>
               {% endif %}
               {% if lesson.audio_file %}
-                <li><a href="{{ lesson.audio_file.url }}" download class="text-brand font-semibold hover:underline">⬇️ Download Audio ({{ lesson.audio_file.name|truncatechars:40 }})</a></li>
+                <li><a href="{{ lesson.audio_file.url }}" download class="inline-flex items-center gap-1.5 text-brand font-semibold hover:underline">{% icon "download" "h-4 w-4" %}Download Audio ({{ lesson.audio_file.name|truncatechars:40 }})</a></li>
               {% endif %}
             </ul>
           </div>
@@ -78,12 +78,12 @@
 
         {% if course.materials.all %}
           <div class="mt-5 border-t border-gray-100 pt-5">
-            <h3 class="text-sm font-bold text-gray-800">📎 Course Materials</h3>
+            <h3 class="flex items-center gap-1.5 text-sm font-bold text-gray-800">{% icon "paperclip" "h-4 w-4 text-brand" %}Course Materials</h3>
             <ul class="mt-2 space-y-1.5 text-sm">
               {% for material in course.materials.all %}
                 <li class="flex items-center justify-between gap-2">
                   <a href="{{ material.file.url }}" download class="text-brand font-semibold hover:underline">
-                    {{ material.icon }} {{ material.title }}
+                    {% icon material.icon "mr-1 h-4 w-4" %}{{ material.title }}
                     <em class="text-xs text-gray-400">.{{ material.ext }}{% if material.size_kb %} · {{ material.size_kb }} KB{% endif %}</em>
                   </a>
                 </li>
@@ -104,8 +104,8 @@
     </div>
 
     <a href="{% url 'community:community' course.slug %}"
-       class="block rounded-3xl border border-gold/40 bg-gold/10 p-6 text-center font-semibold hover:bg-gold/20">
-      💬 Ask questions in the course community →
+       class="flex items-center justify-center gap-1.5 rounded-3xl border border-gold/40 bg-gold/10 p-6 text-center font-semibold hover:bg-gold/20">
+      {% icon "chat" "h-5 w-5 text-brand" %}Ask questions in the course community →
     </a>
   </div>
 
@@ -120,10 +120,10 @@
             <li>
               <a href="{{ l.get_absolute_url }}"
                  class="flex items-center gap-2 rounded-lg px-2 py-2 {% if l.slug == lesson.slug %}bg-brand text-white{% else %}hover:bg-gray-50{% endif %}">
-                <span class="w-4 text-center">
+                <span class="flex w-4 shrink-0 items-center justify-center">
                   {% if enrollment or is_creator %}
-                    {% if l.slug in completed_slugs %}✅{% else %}▶️{% endif %}
-                  {% elif l.is_free_preview %}▶️{% else %}🔒{% endif %}
+                    {% if l.slug in completed_slugs %}{% icon "check-circle" "h-4 w-4 text-green-500" %}{% else %}{% icon "play" "h-3.5 w-3.5" %}{% endif %}
+                  {% elif l.is_free_preview %}{% icon "play" "h-3.5 w-3.5" %}{% else %}{% icon "lock" "h-3.5 w-3.5" %}{% endif %}
                 </span>
                 <span class="flex-1 truncate">{{ l.title }}</span>
                 {% if l.is_free_preview and not enrollment and not is_creator %}

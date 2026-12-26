@@ -156,7 +156,7 @@ class Command(BaseCommand):
             welcome = Post.objects.create(
                 community=community,
                 author=kojo,
-                title="📌  Akwaaba! Read this first",
+                title="Akwaaba! Read this first",
                 body=(
                     "Welcome to the community.\n\n"
                     "House rules:\n"
@@ -167,12 +167,12 @@ class Command(BaseCommand):
                 is_pinned=True,
             )
             Comment.objects.create(
-                post=welcome, author=kwame, body="Done with setup already — the broadcast trick is gold! 🔥"
+                post=welcome, author=kwame, body="Done with setup already — the broadcast trick is gold!"
             )
             Post.objects.create(
                 community=community,
                 author=kwame,
-                title="My first sale after 2 days 😭",
+                title="My first sale after 2 days",
                 body="I followed the catalog cheat sheet and closed my first customer in Shai-Osudoku. Medaase, Kojo!",
             )
 

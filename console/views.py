@@ -284,11 +284,19 @@ def courses(request):
     )
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(creator__email__icontains=q))
-    if status in (Course.Status.DRAFT, Course.Status.PUBLISHED):
-        qs = qs.filter(status=status)
+    # URL uses lowercase keys (?status=published|draft); map to the choice values.
+    status_map = {
+        "published": Course.Status.PUBLISHED,
+        "draft": Course.Status.DRAFT,
+    }
+    status_key = status.lower()
+    if status_key in status_map:
+        qs = qs.filter(status=status_map[status_key])
+    else:
+        status_key = ""
 
     return render(
-        request, "console/courses.html", {"course_list": qs, "q": q, "status": status}
+        request, "console/courses.html", {"course_list": qs, "q": q, "status": status_key}
     )
 
 
@@ -296,11 +304,12 @@ def courses(request):
 @require_POST
 def course_set_status(request, pk):
     course = get_object_or_404(Course, pk=pk)
-    to = request.POST.get("to")
-    if to == Course.Status.PUBLISHED:
+    # The buttons post lowercase keys ("published"/"draft"); accept either form.
+    to = (request.POST.get("to") or "").lower()
+    if to == "published":
         course.status = Course.Status.PUBLISHED
         messages.success(request, f"“{course.title}” is now published.")
-    elif to == Course.Status.DRAFT:
+    elif to == "draft":
         course.status = Course.Status.DRAFT
         messages.success(request, f"“{course.title}” was unpublished (back to draft).")
     else:
@@ -324,9 +333,21 @@ def course_delete(request, pk):
 # ---------------------------------------------------------------------------
 
 
+PAYOUT_TAB_STATUSES = {
+    "requested": Withdrawal.Status.REQUESTED,
+    "processing": Withdrawal.Status.PROCESSING,
+    "paid": Withdrawal.Status.PAID,
+    "rejected": Withdrawal.Status.REJECTED,
+}
+
+
 @staff_required
 def payouts(request):
-    status = request.GET.get("status") or ""
+    # URL/template tabs use lowercase keys; the model stores capitalised
+    # choice values (Requested, Processing, Paid, Rejected).
+    status_key = (request.GET.get("status") or "").lower()
+    if status_key not in PAYOUT_TAB_STATUSES:
+        status_key = ""
     # Safety net: ask Paystack about any transfer stuck in processing so the
     # page reflects reality even if a webhook was missed (also runs via cron
     # through `manage.py payout_requery`).
@@ -335,15 +356,17 @@ def payouts(request):
     except Exception:
         logger.exception("Payout requery failed during console page load")
     qs = Withdrawal.objects.select_related("user", "payout_account").order_by("-created")
-    if status:
-        qs = qs.filter(status=status)
+    if status_key:
+        qs = qs.filter(status=PAYOUT_TAB_STATUSES[status_key])
 
     tabs = {
-        code: Withdrawal.objects.filter(status=code).count()
-        for code, _ in Withdrawal.Status.choices
+        key: Withdrawal.objects.filter(status=code).count()
+        for key, code in PAYOUT_TAB_STATUSES.items()
     }
     return render(
-        request, "console/payouts.html", {"payouts": qs, "status": status, "tabs": tabs}
+        request,
+        "console/payouts.html",
+        {"payouts": qs, "status": status_key, "tabs": tabs},
     )
 
 

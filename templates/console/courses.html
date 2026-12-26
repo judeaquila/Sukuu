@@ -17,7 +17,7 @@
     {% if q or status %}<a href="{% url 'console:courses' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
   </form>
   <button onclick="exportTable('data-table', 'learnsasa-courses')"
-          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">{% icon "download" "mr-1.5 h-4 w-4" %}Export Excel</button>
 </div>
 
 <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
@@ -49,15 +49,15 @@
           <td class="px-4 py-3 font-semibold" data-label="Price">{{ c.price|ghs }}</td>
           <td class="px-4 py-3" data-label="Students">{{ c.students|intcomma }}</td>
           <td class="px-4 py-3" data-label="Rating">
-            {% if c.rating %}<span class="text-gold">{{ c.rating|star_string }}</span> <span class="text-gray-500">{{ c.rating|floatformat:1 }}</span>
+            {% if c.rating %}<span class="text-gold">{% stars c.rating "h-3.5 w-3.5" %}</span> <span class="text-gray-500">{{ c.rating|floatformat:1 }}</span>
             {% else %}<span class="text-gray-300">—</span>{% endif %}
           </td>
           <td class="px-4 py-3" data-label="Status">
-            <span class="rounded-full px-2.5 py-1 text-xs font-bold {% if c.status == 'published' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">{{ c.status|capfirst }}</span>
+            <span class="rounded-full px-2.5 py-1 text-xs font-bold {% if c.status == 'Published' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">{{ c.status }}</span>
           </td>
           <td class="no-export px-4 py-3" data-label="">
             <div class="flex flex-wrap gap-2 md:justify-end">
-              {% if c.status == 'published' %}
+              {% if c.status == 'Published' %}
                 <button onclick="askConfirm('Unpublish this course?', `“{{ c.title|escapejs }}” will be hidden from the marketplace. Enrolled students keep access.`, '{% url 'console:course_set_status' c.id %}', [{name:'to', value:'draft'}])"
                         class="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-50">Unpublish</button>
               {% else %}

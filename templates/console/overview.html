@@ -119,7 +119,7 @@
           <p class="shrink-0 font-bold text-gray-900">{{ w.amount|ghs }}</p>
         </li>
       {% empty %}
-        <li class="py-3 text-sm text-gray-400">Nothing pending — payouts are all settled. 🎉</li>
+        <li class="flex items-center gap-1.5 py-3 text-sm text-gray-400">{% icon "check-circle" "h-4 w-4 text-green-600" %}Nothing pending — payouts are all settled.</li>
       {% endfor %}
     </ul>
   </div>

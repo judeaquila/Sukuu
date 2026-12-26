@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load extras %}
 {% block title %}My Learning — LearnSasa{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
@@ -24,7 +25,7 @@
               <a href="{% if first_lesson %}{{ first_lesson.get_absolute_url }}{% else %}{% url 'community:community' enrollment.course.slug %}{% endif %}"
                  class="flex-1 rounded-lg bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand-dark">Continue</a>
             {% endwith %}
-            <a href="{% url 'community:community' enrollment.course.slug %}" class="rounded-lg border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand/5">💬</a>
+            <a href="{% url 'community:community' enrollment.course.slug %}" title="Course community" aria-label="Course community" class="rounded-lg border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand/5">{% icon "chat" %}</a>
           </div>
         </div>
       </div>

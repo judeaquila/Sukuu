@@ -28,7 +28,7 @@
 
     {% if course.reviews_count %}
       <p class="mt-1.5 flex items-center gap-1.5 text-xs">
-        <span class="text-gold">{{ course.reviews_avg|star_string }}</span>
+        <span class="text-gold">{% stars course.reviews_avg "h-3.5 w-3.5" %}</span>
         <strong class="text-gray-800">{{ course.reviews_avg|floatformat:1 }}</strong>
         <span class="text-gray-400">({{ course.reviews_count }})</span>
       </p>

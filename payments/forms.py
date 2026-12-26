@@ -44,8 +44,8 @@ class PayoutAccountForm(forms.ModelForm):
         banks = list(banks or [])
 
         self._allowed = {
-            "momo": {p["code"] for p in momo},
-            "bank": {b["code"] for b in banks},
+            PayoutAccount.Kind.MOMO: {p["code"] for p in momo},
+            PayoutAccount.Kind.BANK: {b["code"] for b in banks},
         }
         self._labels = {
             **{p["code"]: p["name"] for p in momo},

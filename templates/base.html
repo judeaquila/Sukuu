@@ -112,7 +112,7 @@
       {% include "_logo.html" with variant="dark" %}
 
       {% block nav_search %}
-      <form action="{% url 'courses:course_list' %}" method="get" class="ml-4 hidden flex-1 md:flex" role="search">
+      <form action="{% url 'courses:course_search' %}" method="get" class="ml-4 hidden flex-1 md:flex" role="search">
         <label for="global-course-search" class="sr-only">Search courses</label>
         <input id="global-course-search" type="search" name="q" value="{{ request.GET.q|default:'' }}"
                placeholder="Search courses, topics, or instructors…"

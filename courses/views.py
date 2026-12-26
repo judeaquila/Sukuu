@@ -298,16 +298,15 @@ def review_submit(request, slug):
         course=course,
         defaults={"name": f"{course.title} — Community", "description": course.summary},
     )
-    stars = "★" * rating + "☆" * (5 - rating)
     CommunityPost.objects.update_or_create(
         community=community_obj,
         review=review,
         defaults={
             "author": request.user,
-            "title": f"⭐ {rating}-star review",
+            "title": f"{rating}-star review",
             "body": (
-                f"Rated this course {stars} ({rating}/5)\n\n"
-                f"{review.body or 'No written comment — just the stars.'}"
+                f"Rated this course {rating} out of 5.\n\n"
+                f"{review.body or 'No written comment — just the rating.'}"
             ),
         },
     )

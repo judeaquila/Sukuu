@@ -142,16 +142,16 @@
                   {% if w.note %}<em>· {{ w.note }}</em>{% endif %}</span>
               </span>
               <span class="flex flex-wrap items-center gap-2">
-                {% if w.status == 'requested' %}
+                {% if w.status == 'Requested' %}
                   <form method="post" action="{% url 'payments:payout_request_cancel' w.id %}">
                     {% csrf_token %}
                     <button class="rounded-md border border-gray-200 px-2 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-50">Cancel</button>
                   </form>
                 {% endif %}
                 <span class="rounded-full px-2.5 py-1 text-xs font-semibold
-                  {% if w.status == 'paid' %}bg-green-100 text-green-700
-                  {% elif w.status == 'requested' %}bg-yellow-100 text-yellow-700
-                  {% elif w.status == 'processing' %}bg-blue-100 text-blue-700
+                  {% if w.status == 'Paid' %}bg-green-100 text-green-700
+                  {% elif w.status == 'Requested' %}bg-yellow-100 text-yellow-700
+                  {% elif w.status == 'Processing' %}bg-blue-100 text-blue-700
                   {% else %}bg-red-100 text-red-600{% endif %}">
                   {{ w.status }}
                 </span>
@@ -180,10 +180,10 @@
 
     // Show only the provider group matching the account type
     function filterProviders() {
-      var kind = kindSelect.value; // "momo" | "bank"
+      var kind = kindSelect.value; // "Momo" | "Bank"
       var firstVisible = null;
       providerSelect.querySelectorAll("optgroup").forEach(function (group) {
-        var show = (kind === "bank" ? group.label === "Banks" : group.label === "Mobile Money");
+        var show = (kind === "Bank" ? group.label === "Banks" : group.label === "Mobile Money");
         group.hidden = !show;
         group.querySelectorAll("option").forEach(function (option) {
           option.disabled = !show;
@@ -195,7 +195,7 @@
         providerSelect.value = firstVisible ? firstVisible.value : "";
       }
       if (hint) {
-        hint.textContent = kind === "bank"
+        hint.textContent = kind === "Bank"
           ? "Typing the account number should fetch the registered name from Paystack — if not, enter it yourself."
           : "Paystack has no name lookup for MoMo numbers — type the registered name yourself.";
       }
@@ -203,7 +203,7 @@
 
     // Auto-resolve the registered bank name from the account number
     function lookupAccountName() {
-      if (kindSelect.value !== "bank") return;
+      if (kindSelect.value !== "Bank") return;
       var code = providerSelect.value, number = (numberInput.value || "").trim();
       if (!code || number.length < 5) return;
       nameInput.readOnly = true;
@@ -216,7 +216,7 @@
           hint.classList.remove("text-red-600", "text-green-700");
           if (data.account_name && !data.error) {
             nameInput.value = data.account_name;
-            hint.textContent = "✓ Paystack verified this account as \"" + data.account_name + "\".";
+            hint.textContent = "Paystack verified this account as \"" + data.account_name + "\".";
             hint.classList.add("text-green-700");
           } else {
             hint.textContent = (data.error || "Could not verify that account — check the number.")

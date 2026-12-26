@@ -1,4 +1,5 @@
 {% extends "creator/base.html" %}
+{% load extras %}
 {% block title %}{% if lesson %}Edit Lesson — {{ lesson.title }}{% else %}Add Lesson — {{ course.title }}{% endif %}{% endblock %}
 {% block page_title %}{% if lesson %}Edit lesson{% else %}New lesson{% endif %}{% endblock %}
 {% block content %}
@@ -29,10 +30,10 @@
           {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
         </div>
         {% if field.name == 'video_file' and lesson and lesson.video_file %}
-          <p class="mt-1 text-xs text-green-700">📎 Current file: {{ lesson.video_file.name }}. Choose a new file to replace it.</p>
+          <p class="mt-1 flex items-center gap-1 text-xs text-green-700">{% icon "paperclip" "h-3.5 w-3.5" %}Current file: {{ lesson.video_file.name }}. Choose a new file to replace it.</p>
         {% endif %}
         {% if field.name == 'audio_file' and lesson and lesson.audio_file %}
-          <p class="mt-1 text-xs text-green-700">📎 Current file: {{ lesson.audio_file.name }}. Choose a new file to replace it.</p>
+          <p class="mt-1 flex items-center gap-1 text-xs text-green-700">{% icon "paperclip" "h-3.5 w-3.5" %}Current file: {{ lesson.audio_file.name }}. Choose a new file to replace it.</p>
         {% endif %}
       </div>
     {% endfor %}

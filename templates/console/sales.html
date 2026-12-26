@@ -19,7 +19,7 @@
     {% if q or status %}<a href="{% url 'console:sales' %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">Reset</a>{% endif %}
   </form>
   <button onclick="exportTable('data-table', 'learnsasa-sales')"
-          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">⬇ Export Excel</button>
+          class="w-full rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-50 sm:ml-auto sm:w-auto">{% icon "download" "mr-1.5 h-4 w-4" %}Export Excel</button>
 </div>
 
 <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">

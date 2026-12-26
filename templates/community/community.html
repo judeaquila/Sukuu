@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load extras %}
 {% block title %}{{ community.name }} — LearnSasa{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
@@ -6,7 +7,7 @@
   <div class="space-y-6 lg:col-span-2">
     <div>
       <a href="{% url 'courses:course_detail' course.slug %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">← {{ course.title }}</a>
-      <h1 class="mt-1 text-2xl font-extrabold">👥 {{ community.name }}</h1>
+      <h1 class="mt-1 flex items-center gap-2 text-2xl font-extrabold">{% icon "users" "h-6 w-6 text-brand" %}{{ community.name }}</h1>
       <p class="mt-1 text-sm text-gray-500">{{ community.posts.count }} posts. You and {{ course.creator.full_name|default:course.creator.email }}</p>
     </div>
 
@@ -28,9 +29,9 @@
         {% for post in posts %}
           <article class="p-6">
             <div class="flex flex-wrap items-center gap-3">
-              {% if post.is_pinned %}<span class="rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-gray-700">📌 Pinned</span>{% endif %}
+              {% if post.is_pinned %}<span class="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-gray-700">{% icon "pin" "h-3 w-3" %}Pinned</span>{% endif %}
               {% if post.review %}
-                <span class="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-gray-900">⭐ {{ post.review.rating }}/5 review</span>
+                <span class="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-gray-900">{% icon "star" "h-3 w-3" %}{{ post.review.rating }}/5 review</span>
               {% endif %}
               <a href="{% url 'community:post_detail' course.slug post.id %}" class="font-bold hover:text-brand">{{ post.title }}</a>
             </div>
@@ -39,11 +40,11 @@
               <span class="flex items-center gap-1">
                 <span class="truncate">{{ post.author.full_name|default:post.author.email }}</span>
                 {% if post.author == course.creator %}
-                  <span class="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">🎓 Creator</span>
+                  <span class="inline-flex items-center gap-0.5 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{% icon "graduation-cap" "h-3 w-3" %}Creator</span>
                 {% endif %}
               </span>
               <span>{{ post.created|date:"d M Y, H:i" }}</span>
-              <span>💬 {{ post.comments.count }}</span>
+              <span class="inline-flex items-center gap-1">{% icon "chat" "h-3.5 w-3.5" %}{{ post.comments.count }}</span>
               <a href="{% url 'community:post_detail' course.slug post.id %}" class="font-semibold text-brand hover:underline">Open →</a>
             </div>
           </article>
@@ -52,7 +53,7 @@
     {% else %}
       <div class="rounded-3xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
         <p class="font-semibold text-gray-700">No posts yet</p>
-        <p class="mt-1 text-sm">Be the first. Ask a question or share a win. 🎉</p>
+        <p class="mt-1 text-sm">Be the first. Ask a question or share a win.</p>
       </div>
     {% endif %}
   </div>

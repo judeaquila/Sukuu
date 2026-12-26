@@ -185,7 +185,7 @@ def ensure_paystack_recipient(account):
     """
     if account.recipient_code:
         return account.recipient_code, None
-    from payments.paystack import PaystackAPI, PaystackPayoutError
+    from payments.paystack import KIND_BANK, KIND_MOMO, PaystackAPI, PaystackPayoutError
 
     try:
         api = PaystackAPI()
@@ -193,7 +193,7 @@ def ensure_paystack_recipient(account):
             name=account.account_name,
             account_number=account.account_number,
             bank_code=account.provider_code,
-            kind=account.kind,
+            kind=KIND_MOMO if account.kind == PayoutAccount.Kind.MOMO else KIND_BANK,
         )
     except PaystackPayoutError as exc:
         return None, str(exc)

@@ -132,7 +132,7 @@
     var label = document.querySelector('label[for="id_value"]');
     if (!kind || !label) return;
     function update() {
-      if (kind.value === "amount") {
+      if (kind.value === "Amount") {
         label.textContent = "Amount off (GHS)";
         field.placeholder = "";
         field.min = "0.01";

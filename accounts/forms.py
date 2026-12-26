@@ -25,9 +25,17 @@ class SignUpForm(UserCreationForm):
                 f"{css} w-full rounded-lg border border-gray-300 px-3 py-2 text-sm "
                 "outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             ).strip()
+        check_svg = (
+            '<svg class="mt-0.5 h-3 w-3 shrink-0 text-green-600" viewBox="0 0 24 24" fill="none" '
+            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" '
+            'aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
+        )
         self.fields["password1"].help_text = mark_safe(
             '<ul class="mt-2 space-y-1 rounded-xl bg-brand-50 p-3 text-xs text-gray-600">'
-            + "".join(f"<li>✓ {h}</li>" for h in PASSWORD_HINTS)
+            + "".join(
+                f'<li class="flex items-start gap-1.5">{check_svg}<span>{h}</span></li>'
+                for h in PASSWORD_HINTS
+            )
             + "</ul>"
         )
 

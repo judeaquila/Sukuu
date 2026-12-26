@@ -245,13 +245,15 @@ class Material(models.Model):
 
     @property
     def icon(self):
+        """Name of the SVG icon (see courses.templatetags.extras) for this file type."""
         icons = {
-            "pdf": "📕", "doc": "📘", "docx": "📘", "xls": "📗", "xlsx": "📗",
-            "csv": "📊", "zip": "🗜️", "ppt": "📙", "pptx": "📙", "txt": "📄",
+            "pdf": "file", "doc": "file", "docx": "file", "txt": "file",
+            "xls": "file-spreadsheet", "xlsx": "file-spreadsheet", "csv": "file-spreadsheet",
+            "zip": "archive", "ppt": "presentation", "pptx": "presentation",
         }
         if self.is_image:
-            return "🖼️"
-        return icons.get(self.ext, "📄")
+            return "image"
+        return icons.get(self.ext, "file")
 
 
 class Enrollment(models.Model):
@@ -310,9 +312,14 @@ class Review(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews"
     )
-    rating = models.PositiveSmallIntegerField(
-        choices=[(i, f"{i} ★{'★' * (i - 1)}") for i in range(1, 6)]
-    )
+    RATING_CHOICES = [
+        (1, "1 — Poor"),
+        (2, "2 — Fair"),
+        (3, "3 — Average"),
+        (4, "4 — Good"),
+        (5, "5 — Excellent"),
+    ]
+    rating = models.PositiveSmallIntegerField(choices=RATING_CHOICES)
     body = models.TextField(max_length=2000, blank=True)
     is_featured = models.BooleanField(
         default=False, help_text="Creator-picked — pinned to the top of the course page."
@@ -326,4 +333,4 @@ class Review(models.Model):
         permissions = [("feature_review", "Can feature a review on a course page")]
 
     def __str__(self):
-        return f"{self.user} — {self.rating}★ on {self.course}"
+        return f"{self.user} — {self.rating}/5 on {self.course}"
