@@ -1,0 +1,40 @@
+{% load extras humanize %}
+{% if recent_notifications %}
+  {% for notification in recent_notifications %}
+    <a href="{{ notification.get_absolute_url }}"
+       class="js-notification-item flex gap-3 border-b border-gray-50 px-4 py-3 text-left transition last:border-b-0 hover:bg-gray-50 {% if not notification.is_read %}bg-brand-50/70{% else %}bg-white{% endif %}"
+       data-notification-id="{{ notification.id }}">
+      <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold text-xs font-bold text-gray-900">
+        {% if notification.actor and notification.actor.avatar_url %}
+          <img src="{{ notification.actor.avatar_url }}" alt="" class="h-full w-full object-cover">
+        {% elif notification.actor %}
+          <span>{{ notification.actor.initial }}</span>
+        {% else %}
+          {% icon "bell" "h-4 w-4" %}
+        {% endif %}
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-xs leading-5 text-gray-700">
+          <span class="font-bold text-gray-900">{{ notification.actor_display }}</span>
+          sent a message in
+          <span class="font-semibold text-brand">{{ notification.community_name }}</span>
+        </span>
+        {% if notification.excerpt %}
+          <span class="mt-0.5 line-clamp-2 block text-xs leading-5 text-gray-500">{{ notification.excerpt }}</span>
+        {% endif %}
+        <span class="mt-1 block text-[10px] font-semibold text-gray-400">{{ notification.created|naturaltime }}</span>
+      </span>
+      {% if not notification.is_read %}
+        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" title="Unread" aria-label="Unread"></span>
+      {% endif %}
+    </a>
+  {% endfor %}
+{% else %}
+  <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
+    <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand">
+      {% icon "bell" "h-5 w-5" %}
+    </span>
+    <p class="mt-3 text-sm font-bold text-gray-800">You're all caught up</p>
+    <p class="mt-1 max-w-[15rem] text-xs leading-5 text-gray-500">New messages in your community groups will show up here.</p>
+  </div>
+{% endif %}

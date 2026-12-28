@@ -7,6 +7,8 @@ from django import template
 from django.conf import settings
 from django.utils.safestring import mark_safe
 
+from courses.richtext import clean_rich_text
+
 register = template.Library()
 
 # Inline stroke icons (24×24, Lucide-style) drawn with currentColor so any
@@ -44,6 +46,12 @@ _ICONS = {
     "archive": '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
     "presentation": '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="M7 21l5-5 5 5"/>',
     "image": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+    "send": '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+    "smile": '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+    "x": '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+    "arrow-left": '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
+    "reply": '<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+    "bell": '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
 }
 
 
@@ -82,6 +90,12 @@ def stars(value, cls="h-4 w-4"):
         '<span class="inline-flex items-center gap-0.5 align-[-0.15em]" role="img" '
         f'aria-label="{rating:g} out of 5">{"".join(parts)}</span>'
     )
+
+
+@register.filter
+def rich_text(value):
+    """Render creator-authored HTML safely (sanitized on the way out, too)."""
+    return mark_safe(clean_rich_text(value))
 
 
 @register.filter

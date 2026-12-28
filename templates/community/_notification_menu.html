@@ -1,0 +1,39 @@
+{% load extras %}
+<div id="notification-menu"
+     class="relative"
+     data-feed-url="{% url 'community:notification_feed' %}"
+     data-latest-id="{{ latest_notification_id|default:0 }}">
+  <button type="button" id="notification-bell"
+          class="relative inline-flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 {% if menu_theme == 'light' %}text-gray-500 hover:bg-gray-100 hover:text-gray-800{% else %}text-gray-200 hover:bg-white/10 hover:text-white{% endif %}"
+          aria-label="Notifications{% if unread_notification_count %} ({{ unread_notification_count }} unread){% endif %}"
+          aria-haspopup="true" aria-expanded="false" aria-controls="notification-panel">
+    {% icon "bell" "h-5 w-5" %}
+    <span id="notification-badge"
+          class="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-gold px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-gray-900 shadow-sm {% if not unread_notification_count %}hidden{% endif %}">{{ unread_notification_count }}</span>
+  </button>
+
+  <div id="notification-panel"
+       class="fixed left-4 right-4 top-16 z-50 hidden overflow-hidden rounded-2xl border border-gray-200 bg-white text-left text-gray-700 shadow-2xl shadow-gray-900/10 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem]">
+    <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
+      <div>
+        <h2 class="!font-sans text-sm font-extrabold tracking-tight text-gray-900">Notifications</h2>
+        <p class="text-[11px] text-gray-400">New messages from your groups</p>
+      </div>
+      <form method="post" action="{% url 'community:notifications_read_all' %}" id="notification-mark-all-form" class="{% if not unread_notification_count %}hidden{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="rounded-lg px-2 py-1 text-xs font-bold text-brand transition hover:bg-brand-50">Mark all read</button>
+      </form>
+    </div>
+    <div id="notification-list" class="max-h-[min(22rem,55vh)] overflow-y-auto">
+      {% include "community/_notification_items.html" %}
+    </div>
+    <a href="{% url 'community:notifications' %}"
+       class="block border-t border-gray-100 px-4 py-2.5 text-center text-xs font-bold text-brand transition hover:bg-brand-50">
+      View all notifications
+    </a>
+  </div>
+
+  <div id="notification-toasts"
+       class="pointer-events-none fixed right-4 top-20 z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
+       aria-live="polite" aria-atomic="false"></div>
+</div>

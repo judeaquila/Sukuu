@@ -4,10 +4,10 @@
 {% block content %}
 <div class="mx-auto max-w-2xl">
   <div class="mb-4 flex items-center justify-between gap-4">
-    <a href="{% if course %}{% url 'courses:course_manage' course.slug %}{% else %}{% url 'courses:dashboard' %}{% endif %}"
+    <a href="{% if course %}{% url 'courses:course_manage' course.slug %}{% else %}{% url 'courses:creator_courses' %}{% endif %}"
        class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
       <span aria-hidden="true">←</span>
-      <span>{% if course %}Back to Course Manager{% else %}Dashboard Overview{% endif %}</span>
+      <span>{% if course %}Back to Course Manager{% else %}All Courses{% endif %}</span>
     </a>
   </div>
 
@@ -100,7 +100,7 @@
         <a href="{% url 'courses:course_manage' course.slug %}"
            class="text-sm font-semibold text-gray-500 transition hover:text-gray-800">Cancel</a>
       {% else %}
-        <a href="{% url 'courses:dashboard' %}"
+        <a href="{% url 'courses:creator_courses' %}"
            class="text-sm font-semibold text-gray-500 transition hover:text-gray-800">Cancel</a>
       {% endif %}
     </div>
@@ -189,4 +189,5 @@
     }
   })();
 </script>
+{% include "_rich_editor.html" %}
 {% endblock %}

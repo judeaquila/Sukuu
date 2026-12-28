@@ -10,6 +10,7 @@ urlpatterns = [
     path("search/", views.course_search, name="course_search"),
     # Creator dashboard
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/courses/", views.creator_courses, name="creator_courses"),
     path("create/", views.course_create, name="course_create"),
     path("<slug:slug>/edit/", views.course_update, name="course_update"),
     path("<slug:slug>/delete/", views.course_delete, name="course_delete"),

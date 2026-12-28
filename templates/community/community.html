@@ -1,71 +1,186 @@
 {% extends "base.html" %}
-{% load extras %}
+{% load extras community_extras static %}
 {% block title %}{{ community.name }} — LearnSasa{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block site_footer %}{% endblock %}
 {% block content %}
-<div class="grid gap-6 lg:grid-cols-3">
-  <div class="space-y-6 lg:col-span-2">
-    <div>
-      <a href="{% url 'courses:course_detail' course.slug %}" class="text-sm font-semibold text-gray-500 hover:text-gray-700">← {{ course.title }}</a>
-      <h1 class="mt-1 flex items-center gap-2 text-2xl font-extrabold">{% icon "users" "h-6 w-6 text-brand" %}{{ community.name }}</h1>
-      <p class="mt-1 text-sm text-gray-500">{{ community.posts.count }} posts. You and {{ course.creator.full_name|default:course.creator.email }}</p>
-    </div>
+<div id="chat-app"
+     class="mx-auto flex h-[calc(100dvh-12rem)] min-h-[30rem] max-w-4xl flex-col"
+     data-send-url="{% url 'community:message_send' course.slug %}"
+     data-poll-url="{% url 'community:message_poll' course.slug %}"
+     data-gifs-url="{% url 'community:gif_search' course.slug %}"
+     data-current-user="{{ user.id }}"
+     data-is-creator="{% if is_creator %}1{% else %}0{% endif %}"
+     data-last-id="{{ last_message_id }}">
 
-    <!-- New post -->
-    <form method="post" action="{% url 'community:post_create' course.slug %}" class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-      {% csrf_token %}
-      <input type="text" name="title" maxlength="200" required placeholder="Give your post a title…"
-             class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand font-semibold">
-      <textarea name="body" rows="5" required placeholder="Share your question, win, or resource…"
-                class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"></textarea>
-      <div class="mt-2 flex justify-end">
-        <button class="rounded-xl bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">Post</button>
-      </div>
-    </form>
-
-    <!-- Feed -->
-    {% if posts %}
-      <div class="divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
-        {% for post in posts %}
-          <article class="p-6">
-            <div class="flex flex-wrap items-center gap-3">
-              {% if post.is_pinned %}<span class="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-bold text-gray-700">{% icon "pin" "h-3 w-3" %}Pinned</span>{% endif %}
-              {% if post.review %}
-                <span class="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-gray-900">{% icon "star" "h-3 w-3" %}{{ post.review.rating }}/5 review</span>
-              {% endif %}
-              <a href="{% url 'community:post_detail' course.slug post.id %}" class="font-bold hover:text-brand">{{ post.title }}</a>
-            </div>
-            <p class="mt-2 whitespace-pre-line text-sm text-gray-600">{{ post.body|truncatechars:180 }}</p>
-            <div class="mt-3 flex items-center gap-4 text-xs text-gray-500">
-              <span class="flex items-center gap-1">
-                <span class="truncate">{{ post.author.full_name|default:post.author.email }}</span>
-                {% if post.author == course.creator %}
-                  <span class="inline-flex items-center gap-0.5 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{% icon "graduation-cap" "h-3 w-3" %}Creator</span>
-                {% endif %}
-              </span>
-              <span>{{ post.created|date:"d M Y, H:i" }}</span>
-              <span class="inline-flex items-center gap-1">{% icon "chat" "h-3.5 w-3.5" %}{{ post.comments.count }}</span>
-              <a href="{% url 'community:post_detail' course.slug post.id %}" class="font-semibold text-brand hover:underline">Open →</a>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="rounded-3xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
-        <p class="font-semibold text-gray-700">No posts yet</p>
-        <p class="mt-1 text-sm">Be the first. Ask a question or share a win.</p>
-      </div>
-    {% endif %}
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <a href="{% url 'courses:course_detail' course.slug %}"
+       class="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-brand">
+      {% icon "arrow-left" "h-4 w-4" %}
+      <span class="truncate">{{ course.title }}</span>
+    </a>
+    <span class="inline-flex items-center gap-1.5 rounded-full border border-brand/15 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand">
+      {% icon "lock" "h-3.5 w-3.5" %} Private group · {{ members_count }} member{{ members_count|pluralize }}
+    </span>
   </div>
 
-  <aside>
-    <div class="rounded-3xl border border-gray-100 bg-white p-6 text-sm shadow-sm">
-      <h3 class="font-bold">About this Community</h3>
-      <p class="mt-2 text-gray-600">{{ community.description|default:"A private space for students of this course." }}</p>
-      <p class="mt-4 border-t border-gray-100 pt-4 text-xs text-gray-500">
-        Only enrolled students and the course creator can see and write here.
-      </p>
+  <section class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl shadow-brand/5">
+    <header class="flex items-center gap-3 border-b border-gray-100 bg-white px-4 py-3.5 sm:px-5">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-light text-white shadow-sm">
+        {% if course.cover_image %}
+          <img src="{{ course.cover_image.url }}" alt="" class="h-full w-full object-cover">
+        {% else %}
+          {% icon "users" "h-5 w-5" %}
+        {% endif %}
+      </div>
+      <div class="min-w-0 flex-1">
+        <h1 class="truncate !font-sans text-base font-extrabold tracking-tight text-gray-900 sm:text-lg">{{ community.name }}</h1>
+        <p class="flex min-w-0 items-center gap-x-1.5 text-xs text-gray-500">
+          <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-emerald-600">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Group chat
+          </span>
+          <span class="shrink-0">·</span>
+          <span class="shrink-0">{{ members_count }} member{{ members_count|pluralize }}</span>
+          {% if community.description %}
+            <span class="hidden min-w-0 md:inline">· <span class="text-gray-400">{{ community.description|truncatechars:80 }}</span></span>
+          {% endif %}
+        </p>
+      </div>
+      <a href="{% url 'courses:course_detail' course.slug %}"
+         class="hidden shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-brand/30 hover:bg-brand-50 hover:text-brand sm:inline-flex">
+        {% icon "book-open" "h-4 w-4" %} Course
+      </a>
+    </header>
+
+    <div id="chat-scroll" class="chat-wall min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5" tabindex="-1">
+      <div id="chat-messages" class="flex flex-col gap-3">
+        {% for message in chat_messages %}
+          {% ifchanged message.created|date:"Y-m-d" %}
+            <div class="chat-day" data-day="{{ message.created|date:'Y-m-d' }}">
+              <span>{{ message.created|chat_day }}</span>
+            </div>
+          {% endifchanged %}
+          {% include "community/_message.html" %}
+        {% endfor %}
+      </div>
+      <div id="chat-empty" class="flex h-full min-h-[16rem] flex-col items-center justify-center px-6 text-center {% if chat_messages %}hidden{% endif %}">
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+          {% icon "chat" "h-7 w-7" %}
+        </div>
+        <p class="mt-3 text-base font-bold text-gray-800">Start the conversation</p>
+        <p class="mt-1 max-w-xs text-sm text-gray-500">Ask a question, share a win, or drop a photo, GIF or resource for the group.</p>
+      </div>
     </div>
-  </aside>
+
+    <div class="border-t border-gray-100 bg-white px-3 pb-3 pt-2.5 sm:px-4">
+      <div id="chat-error" class="mb-2 hidden items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700" role="alert"></div>
+
+      <div id="reply-preview" class="mb-2 hidden items-center gap-2 rounded-xl border border-brand/20 bg-brand-50 px-3 py-2 text-xs">
+        {% icon "reply" "h-3.5 w-3.5 text-brand" %}
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-brand">Replying to <span id="reply-author"></span></p>
+          <p id="reply-snippet" class="truncate text-gray-500"></p>
+        </div>
+        <button type="button" id="reply-cancel" class="rounded-lg p-1 text-gray-400 transition hover:bg-white hover:text-gray-600" aria-label="Cancel reply">
+          {% icon "x" "h-4 w-4" %}
+        </button>
+      </div>
+
+      <div id="attachment-preview" class="mb-2 hidden items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+        <div id="attachment-thumb" class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-[10px] font-bold uppercase text-brand ring-1 ring-gray-200"></div>
+        <div class="min-w-0 flex-1">
+          <p id="attachment-name" class="truncate text-xs font-semibold text-gray-700"></p>
+          <p id="attachment-size" class="text-[11px] text-gray-500"></p>
+        </div>
+        <button type="button" id="attachment-clear" class="rounded-lg p-1.5 text-gray-400 transition hover:bg-white hover:text-gray-600" aria-label="Remove attachment">
+          {% icon "x" "h-4 w-4" %}
+        </button>
+      </div>
+
+      <form id="chat-form" method="post" action="{% url 'community:message_send' course.slug %}" enctype="multipart/form-data" class="relative flex items-end gap-1 sm:gap-1.5">
+        {% csrf_token %}
+        <input type="hidden" name="reply_to" id="chat-reply-to" value="">
+        <input type="hidden" name="gif_url" id="chat-gif-url" value="">
+        <input type="file" name="attachment" id="chat-file" class="sr-only" tabindex="-1" aria-hidden="true"
+               accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime,video/x-m4v,audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/aac,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.zip">
+
+        <button type="button" id="chat-attach-btn" title="Attach a photo, video, audio or file" aria-label="Attach a photo, video, audio or file"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-10 sm:w-10">
+          {% icon "paperclip" "h-5 w-5" %}
+        </button>
+        <button type="button" id="chat-gif-btn" title="Send a GIF" aria-label="Open GIF picker" aria-haspopup="dialog" aria-expanded="false"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[11px] font-extrabold tracking-tight text-gray-500 transition hover:bg-brand-50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-10 sm:w-10">
+          GIF
+        </button>
+        <button type="button" id="chat-emoji-btn" title="Add an emoji" aria-label="Open emoji picker" aria-haspopup="dialog" aria-expanded="false"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-500 transition hover:bg-brand-50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:h-10 sm:w-10">
+          {% icon "smile" "h-5 w-5" %}
+        </button>
+
+        <div class="min-w-0 flex-1">
+          <label for="chat-input" class="sr-only">Message</label>
+          <textarea id="chat-input" name="body" rows="1" maxlength="4000" placeholder="Message the group…"
+                    class="block max-h-32 min-h-[2.5rem] w-full resize-none overflow-hidden rounded-2xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm leading-5 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20"></textarea>
+        </div>
+
+        <button type="submit" id="chat-send-btn" title="Send message" aria-label="Send message"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:w-11">
+          <span id="chat-send-icon">{% icon "send" "h-5 w-5" %}</span>
+          <span id="chat-send-spinner" class="hidden h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+        </button>
+
+        <!-- Emoji picker -->
+        <div id="emoji-picker" role="dialog" aria-label="Emoji picker"
+             class="absolute bottom-full left-0 z-40 mb-2 hidden w-[min(20rem,calc(100vw-4rem))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/10 sm:w-[21rem]">
+          <div class="flex items-center gap-2 border-b border-gray-100 p-2.5">
+            <input id="emoji-search" type="search" placeholder="Search emoji" autocomplete="off"
+                   class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+            <button type="button" id="emoji-close" class="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600" aria-label="Close emoji picker">
+              {% icon "x" "h-4 w-4" %}
+            </button>
+          </div>
+          <div id="emoji-tabs" class="flex gap-1 overflow-x-auto border-b border-gray-100 px-2 py-1.5" role="tablist"></div>
+          <div id="emoji-results" class="grid max-h-52 grid-cols-8 gap-0.5 overflow-y-auto p-2"></div>
+        </div>
+
+        <!-- GIF picker -->
+        <div id="gif-picker" role="dialog" aria-label="GIF picker"
+             class="absolute bottom-full left-0 z-40 mb-2 hidden w-[min(21rem,calc(100vw-4rem))] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl shadow-gray-900/10 sm:w-[23rem]">
+          <div class="flex items-center gap-2 border-b border-gray-100 p-2.5">
+            <input id="gif-search" type="search" placeholder="Search GIFs" autocomplete="off"
+                   class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+            <button type="button" id="gif-close" class="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600" aria-label="Close GIF picker">
+              {% icon "x" "h-4 w-4" %}
+            </button>
+          </div>
+          <div id="gif-results" class="grid max-h-56 auto-rows-[6.5rem] grid-cols-2 gap-2 overflow-y-auto p-2.5 sm:grid-cols-3"></div>
+          <p id="gif-provider" class="border-t border-gray-100 px-3 py-1.5 text-[10px] font-medium text-gray-400"></p>
+        </div>
+      </form>
+
+      <p class="mt-1.5 hidden text-center text-[11px] text-gray-400 sm:block">Enter to send · Shift + Enter for a new line · Drop or paste files to attach</p>
+    </div>
+  </section>
 </div>
+
+<!-- Delete confirmation modal -->
+<div id="delete-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
+      {% icon "trash" "h-5 w-5" %}
+    </div>
+    <h2 id="delete-modal-title" class="mt-3 !font-sans text-lg font-bold text-gray-900">Delete message?</h2>
+    <p class="mt-1 text-sm text-gray-500">This removes the message for everyone in the group and can't be undone.</p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" id="delete-cancel" class="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50">Cancel</button>
+      <button type="button" id="delete-confirm" class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60">
+        <span id="delete-confirm-label">Delete</span>
+        <span id="delete-confirm-spinner" class="hidden h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/community-chat.js' %}?v=3" defer></script>
 {% endblock %}

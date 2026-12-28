@@ -74,6 +74,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "accounts.context_processors.platform_settings",
                 "console.context_processors.console_stats",
+                "community.context_processors.community_notifications",
             ],
         },
     },
@@ -147,3 +148,8 @@ PLATFORM_MIN_PAYOUT = int(os.environ.get("PLATFORM_MIN_PAYOUT", "50"))
 PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
 PAYSTACK_API_BASE = "https://api.paystack.co"
+
+# Optional GIPHY key for community GIF search. Without it the GIF picker uses
+# the bundled local reaction GIF pack.
+GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
+GIPHY_API_BASE = "https://api.giphy.com/v1/gifs"

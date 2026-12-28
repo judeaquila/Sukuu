@@ -67,7 +67,7 @@
     }
   </script>
 
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=5">
   {% block head %}{% endblock %}
   {% block meta %}{% endblock %}
 </head>
@@ -127,6 +127,7 @@
             <a href="{% url 'courses:dashboard' %}" class="hidden rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white sm:inline-block">Creator Studio</a>
           {% endif %}
           <a href="{% url 'accounts:my_learning' %}" class="hidden rounded-lg px-3 py-2 text-gray-300 hover:bg-white/10 hover:text-white sm:inline-block">My Learning</a>
+          {% include "community/_notification_menu.html" with menu_theme="dark" %}
           <details class="relative">
             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-white/15 px-2 py-1.5 hover:bg-white/10">
               <div class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-gold text-xs font-bold text-gray-900">
@@ -141,6 +142,13 @@
             <div class="absolute right-0 mt-2 w-48 rounded-xl border border-gray-100 bg-white p-1 text-gray-700 shadow-lg">
               <a href="{% url 'accounts:profile_edit' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Profile</a>
               <a href="{% url 'accounts:my_learning' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">My learning</a>
+              <a href="{% url 'community:groups' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Community groups</a>
+              <a href="{% url 'community:notifications' %}" class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 hover:bg-gray-50">
+                <span>Notifications</span>
+                {% if unread_notification_count %}
+                  <span class="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white">{{ unread_notification_count }}</span>
+                {% endif %}
+              </a>
               <a href="{% url 'accounts:testimonial' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Share your testimonial</a>
               {% if user.role == 'student' %}
                 <form method="post" action="{% url 'accounts:become_creator' %}">
@@ -223,5 +231,8 @@
   {% endblock %}
 
   {% block scripts %}{% endblock %}
+  {% if user.is_authenticated %}
+    <script defer src="{% static 'js/notifications.js' %}?v=1"></script>
+  {% endif %}
 </body>
 </html>

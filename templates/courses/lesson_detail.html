@@ -58,7 +58,7 @@
       </div>
 
       {% if lesson.content %}
-        <div class="mt-5 border-t border-gray-100 pt-5 text-gray-700 leading-relaxed">{{ lesson.content|linebreaks }}</div>
+        <div class="rich-text mt-5 border-t border-gray-100 pt-5 text-gray-700">{{ lesson.content|rich_text }}</div>
       {% endif %}
 
       {% if enrollment or is_creator %}

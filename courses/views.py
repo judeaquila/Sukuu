@@ -24,6 +24,7 @@ from .templatetags.extras import span_text
 
 PAGE_SIZE = 12
 HOME_FEATURED_LIMIT = 6
+CREATOR_OVERVIEW_COURSES = 3
 
 
 def _build_course_queryset(*, query: str = "", category: str = "", sort: str = "newest"):
@@ -290,15 +291,15 @@ def review_submit(request, slug):
         course=course, user=request.user, defaults={"rating": rating, "body": body}
     )
 
-    # Mirror the review into the course's community feed; editing the review
-    # updates the same post so the feed never accumulates duplicates.
-    from community.models import Community, Post as CommunityPost
+    # Mirror the review into the course's community chat; editing the review
+    # updates the same message so the chat never accumulates duplicates.
+    from community.models import Community, Message as CommunityMessage
 
     community_obj, _ = Community.objects.get_or_create(
         course=course,
         defaults={"name": f"{course.title} — Community", "description": course.summary},
     )
-    CommunityPost.objects.update_or_create(
+    CommunityMessage.objects.update_or_create(
         community=community_obj,
         review=review,
         defaults={
@@ -439,10 +440,36 @@ def _own_course(user, slug):
     return course
 
 
+def _creator_courses_queryset(user):
+    """A creator's own courses with the counts shown on studio cards."""
+    return (
+        user.courses.select_related("creator")
+        .annotate(
+            modules=Count("modules_related", distinct=True),
+            lessons=Count("modules_related__lessons", distinct=True),
+            learners=Count(
+                "enrollments",
+                filter=Q(enrollments__is_active=True),
+                distinct=True,
+            ),
+            reviews_avg=Avg("reviews__rating"),
+            reviews_count=Count("reviews", distinct=True),
+        )
+        .order_by("-created", "-id")
+    )
+
+
+@login_required
+def creator_courses(request):
+    """Every course the signed-in creator teaches, shown as a grid."""
+    courses = list(_creator_courses_queryset(request.user))
+    return render(request, "courses/creator_courses.html", {"courses": courses})
+
+
 @login_required
 def dashboard(request):
     """Creator home: courses, sales stats, earnings, analytics and reviews."""
-    courses = list(request.user.courses.all().order_by("-created"))
+    courses = list(_creator_courses_queryset(request.user))
     txs = list(
         Transaction.objects.filter(
             course__in=courses, status=Transaction.Status.SUCCESS
@@ -516,6 +543,8 @@ def dashboard(request):
         "courses/dashboard.html",
         {
             "courses": courses,
+            "recent_courses": courses[:CREATOR_OVERVIEW_COURSES],
+            "courses_count": len(courses),
             "total_students": len(enrollments),
             "gross_minor": gross_minor,
             "fees_minor": fees_minor,

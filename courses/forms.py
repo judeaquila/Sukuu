@@ -1,6 +1,7 @@
 from django import forms
 
 from .models import Course, Lesson, Material, Module
+from .richtext import clean_rich_text, looks_like_html, plain_text_to_html
 
 
 class BootstrapFormMixin:
@@ -31,7 +32,14 @@ class CourseForm(BootstrapFormMixin, forms.ModelForm):
         fields = ("title", "summary", "description", "category", "level", "cover_image",
                   "price", "original_price", "status")
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 6}),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 8,
+                    "data-rich-editor": "true",
+                    "placeholder": "Describe what students will learn, who the course is for, "
+                    "and what they need to get started…",
+                }
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -43,6 +51,18 @@ class CourseForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["original_price"].help_text = (
             "This price will be shown but crossed out. Leave empty unless you're running a promo."
         )
+        self.fields["description"].help_text = (
+            "Shown on the course page under “About this Course”. Use the toolbar for "
+            "headings, lists, links and emphasis."
+        )
+        if not self.is_bound and self.instance and self.instance.pk:
+            # Older plain-text descriptions: give the editor paragraphs and lists.
+            raw = self.initial.get("description")
+            if raw and not looks_like_html(raw):
+                self.initial["description"] = plain_text_to_html(raw)
+
+    def clean_description(self):
+        return clean_rich_text(self.cleaned_data.get("description"))
 
     def clean(self):
         data = super().clean()
@@ -110,19 +130,37 @@ class LessonForm(BootstrapFormMixin, forms.ModelForm):
             "content", "is_free_preview",
         )
         widgets = {
-            "content": forms.Textarea(attrs={"rows": 5}),
+            "content": forms.Textarea(
+                attrs={
+                    "rows": 6,
+                    "data-rich-editor": "true",
+                    "placeholder": "Write key points, timestamps or follow-up notes for this lesson…",
+                }
+            ),
         }
 
     def __init__(self, *args, course=None, **kwargs):
         super().__init__(*args, **kwargs)
         if course is not None:
             self.fields["module"].queryset = Module.objects.filter(course=course)
+        self.fields["content"].help_text = (
+            "Shown on the lesson page under the video. Use the toolbar for headings, "
+            "lists, links and emphasis."
+        )
         if self.instance and self.instance.pk:
             self.fields["order"].initial = self.instance.order
             if self.instance.duration_seconds:
                 self.fields["duration_minutes"].initial = round(self.instance.duration_seconds / 60, 2)
+            if not self.is_bound:
+                # Older plain-text notes: give the editor paragraphs and lists.
+                raw = self.initial.get("content")
+                if raw and not looks_like_html(raw):
+                    self.initial["content"] = plain_text_to_html(raw)
         else:
             self.fields["order"].help_text = "Leave blank to add it last in the module."
+
+    def clean_content(self):
+        return clean_rich_text(self.cleaned_data.get("content"))
 
     def save(self, commit=True):
         lesson = super().save(commit=False)

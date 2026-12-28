@@ -3,8 +3,16 @@
 {% block title %}My Learning — LearnSasa{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-extrabold">My Learning</h1>
-<p class="mt-1 text-sm text-gray-500">Welcome back {{ request.user.full_name|default:''|stringformat:"s" }}. Continue where you left off.</p>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-extrabold">My Learning</h1>
+    <p class="mt-1 text-sm text-gray-500">Welcome back {{ request.user.full_name|default:''|stringformat:"s" }}. Continue where you left off.</p>
+  </div>
+  <a href="{% url 'community:groups' %}"
+     class="inline-flex items-center gap-1.5 rounded-xl border border-brand/20 bg-white px-3.5 py-2 text-xs font-bold text-brand shadow-sm transition hover:bg-brand-50">
+    {% icon "users" "h-4 w-4" %}Community groups
+  </a>
+</div>
 
 {% if enrollments %}
   <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

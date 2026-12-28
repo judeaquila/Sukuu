@@ -35,19 +35,19 @@
       <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-white/40">Studio</p>
 
       <a href="{% url 'courses:dashboard' %}"
-         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'course_manage' or request.resolver_match.url_name == 'course_update' or request.resolver_match.url_name == 'course_delete' or 'module' in request.resolver_match.url_name or 'lesson' in request.resolver_match.url_name or 'material' in request.resolver_match.url_name %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'dashboard' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
         <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
         </svg>
         <span>Overview</span>
       </a>
 
-      <a href="{% url 'courses:course_create' %}"
-         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'course_create' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+      <a href="{% url 'courses:creator_courses' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'creator_courses' or request.resolver_match.url_name == 'course_create' or request.resolver_match.url_name == 'course_manage' or request.resolver_match.url_name == 'course_update' or request.resolver_match.url_name == 'course_delete' or 'module' in request.resolver_match.url_name or 'lesson' in request.resolver_match.url_name or 'material' in request.resolver_match.url_name %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
         <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
         </svg>
-        <span>New Course</span>
+        <span>Courses</span>
       </a>
 
       <a href="{% url 'payments:coupons' %}"
@@ -64,6 +64,27 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
         </svg>
         <span>Payouts</span>
+      </a>
+
+      <p class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-widest text-white/40">Community</p>
+
+      <a href="{% url 'community:groups' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'groups' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+        </svg>
+        <span>Community Groups</span>
+      </a>
+
+      <a href="{% url 'community:notifications' %}"
+         class="flex items-center gap-3 rounded-xl px-3 py-2.5 {% if request.resolver_match.url_name == 'notifications' %}bg-white/15 text-white{% else %}hover:bg-white/10 hover:text-white{% endif %}">
+        <svg class="h-5 w-5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+        </svg>
+        <span>Notifications</span>
+        {% if unread_notification_count %}
+          <span class="ml-auto inline-flex min-w-[1.35rem] items-center justify-center rounded-full bg-gold px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-gray-900">{{ unread_notification_count }}</span>
+        {% endif %}
       </a>
 
       <p class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-widest text-white/40">Account</p>
@@ -126,6 +147,7 @@
         <h1 class="truncate text-lg font-bold text-gray-900">{% block page_title %}Creator Studio{% endblock %}</h1>
 
         <div class="ml-auto flex items-center gap-2 text-sm">
+          {% include "community/_notification_menu.html" with menu_theme="light" %}
           <details class="relative">
             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-gray-200 py-1 pl-1 pr-3 hover:bg-gray-50">
               <span class="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-brand text-xs font-bold text-white">
@@ -143,6 +165,13 @@
             <div class="absolute right-0 mt-2 w-52 rounded-xl border border-gray-100 bg-white p-1 text-gray-700 shadow-lg">
               <a href="{% url 'accounts:profile_edit' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Profile</a>
               <a href="{% url 'accounts:my_learning' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">My Learning</a>
+              <a href="{% url 'community:groups' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Community Groups</a>
+              <a href="{% url 'community:notifications' %}" class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 hover:bg-gray-50">
+                <span>Notifications</span>
+                {% if unread_notification_count %}
+                  <span class="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white">{{ unread_notification_count }}</span>
+                {% endif %}
+              </a>
               <a href="{% url 'accounts:testimonial' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">Share your Testimonial</a>
               <a href="{% url 'home' %}" class="block rounded-lg px-3 py-2 hover:bg-gray-50">View Marketplace</a>
               {% if request.user.is_staff %}

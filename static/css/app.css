@@ -16,3 +16,220 @@ h1, h2 {
   letter-spacing: -0.01em;
 }
 
+/* Rich text rendered from creator content (course descriptions, lesson notes) */
+.rich-text {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.rich-text > :first-child { margin-top: 0; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text p { margin: 0.85em 0; }
+.rich-text h2 {
+  margin: 1.3em 0 0.5em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+.rich-text h3 {
+  margin: 1.2em 0 0.45em;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #111827;
+}
+.rich-text h4 {
+  margin: 1.1em 0 0.4em;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+.rich-text strong, .rich-text b { font-weight: 700; color: #111827; }
+.rich-text a {
+  color: #1366B2;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rich-text a:hover { color: #0D4E8C; }
+.rich-text ul, .rich-text ol { margin: 0.85em 0; padding-left: 1.5em; }
+.rich-text ul { list-style: disc; }
+.rich-text ul ul { list-style: circle; }
+.rich-text ol { list-style: decimal; }
+.rich-text li { margin: 0.3em 0; }
+.rich-text li > p { margin: 0.25em 0; }
+.rich-text blockquote {
+  margin: 1em 0;
+  padding: 0.4em 0 0.4em 1em;
+  border-left: 3px solid #1366B2;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #EAF3FB;
+  color: #374151;
+  font-style: italic;
+}
+.rich-text code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: #f3f4f6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+.rich-text pre {
+  margin: 1em 0;
+  padding: 0.85em 1em;
+  border-radius: 0.6rem;
+  background: #111827;
+  color: #f9fafb;
+  overflow-x: auto;
+  font-size: 0.875em;
+}
+.rich-text pre code { background: transparent; padding: 0; color: inherit; }
+.rich-text hr { margin: 1.5em 0; border: 0; border-top: 1px solid #e5e7eb; }
+
+/* Make the CKEditor editing area mirror .rich-text typography
+   (Tailwind's preflight resets headings, lists, links and quote defaults). */
+.ck.ck-editor__editable p { margin: 0.85em 0; }
+.ck.ck-editor__editable h2 {
+  margin: 1.3em 0 0.5em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+.ck.ck-editor__editable h3 {
+  margin: 1.2em 0 0.45em;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #111827;
+}
+.ck.ck-editor__editable h4 {
+  margin: 1.1em 0 0.4em;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+.ck.ck-editor__editable strong, .ck.ck-editor__editable b { font-weight: 700; color: #111827; }
+.ck.ck-editor__editable a {
+  color: #1366B2;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ck.ck-editor__editable ul, .ck.ck-editor__editable ol { margin: 0.85em 0; padding-left: 1.5em; }
+.ck.ck-editor__editable ul { list-style: disc; }
+.ck.ck-editor__editable ul ul { list-style: circle; }
+.ck.ck-editor__editable ol { list-style: decimal; }
+.ck.ck-editor__editable li { margin: 0.3em 0; }
+.ck.ck-editor__editable li > p { margin: 0.25em 0; }
+.ck.ck-editor__editable blockquote {
+  margin: 1em 0;
+  padding: 0.4em 0 0.4em 1em;
+  border-left: 3px solid #1366B2;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #EAF3FB;
+  color: #374151;
+  font-style: italic;
+}
+.ck.ck-editor__editable code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: #f3f4f6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+.ck.ck-editor__editable pre {
+  margin: 1em 0;
+  padding: 0.85em 1em;
+  border-radius: 0.6rem;
+  background: #111827;
+  color: #f9fafb;
+  overflow-x: auto;
+  font-size: 0.875em;
+}
+.ck.ck-editor__editable pre code { background: transparent; padding: 0; color: inherit; }
+.ck.ck-editor__editable hr { margin: 1.5em 0; border: 0; border-top: 1px solid #e5e7eb; }
+
+/* CKEditor 5: blend the editor into the platform's form fields */
+.ck.ck-editor { width: 100%; }
+.ck.ck-editor__top .ck-sticky-panel .ck-toolbar {
+  border-color: #d1d5db !important;
+  border-radius: 0.5rem 0.5rem 0 0 !important;
+  background: #f9fafb !important;
+}
+.ck.ck-editor__main > .ck-editor__editable {
+  min-height: 11rem !important;
+  border-color: #d1d5db !important;
+  border-radius: 0 0 0.5rem 0.5rem !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  color: #1f2937;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable) {
+  border-color: #1366B2 !important;
+  box-shadow: 0 0 0 1px #1366B2 !important;
+}
+
+/* Community group chat */
+.chat-wall {
+  background-color: #f4f7fb;
+  background-image: radial-gradient(circle at 1px 1px, rgba(19, 102, 178, 0.1) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.chat-wall::-webkit-scrollbar { width: 8px; }
+.chat-wall::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 9999px;
+}
+.chat-wall::-webkit-scrollbar-track { background: transparent; }
+
+#chat-input { resize: none; }
+
+.chat-day {
+  display: flex;
+  justify-content: center;
+  margin: 0.35rem 0 0.15rem;
+}
+.chat-day span {
+  padding: 0.2rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #6b7280;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.chat-msg-new { animation: chat-msg-in 180ms ease-out; }
+@keyframes chat-msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-emoji-btn {
+  border-radius: 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.chat-emoji-btn:hover {
+  background: #EAF3FB;
+  transform: scale(1.12);
+}
+
+.chat-drop-active {
+  outline: 2px dashed #1366B2;
+  outline-offset: -6px;
+  background: #EAF3FB;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-wall { scroll-behavior: auto; }
+  .chat-msg-new { animation: none; }
+  .chat-emoji-btn { transition: none; }
+}
+

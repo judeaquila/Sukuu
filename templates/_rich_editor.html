@@ -1,0 +1,46 @@
+<!-- Rich-text editor (CKEditor 5) for textareas marked data-rich-editor.
+     If the CDN script fails, the plain textareas stay visible and usable. -->
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script>
+  (function () {
+    var textareas = Array.prototype.slice.call(document.querySelectorAll("textarea[data-rich-editor]"));
+    if (!textareas.length || typeof ClassicEditor === "undefined") return;
+
+    var pairs = [];
+
+    function syncEditors() {
+      pairs.forEach(function (pair) {
+        if (pair.editor) pair.textarea.value = pair.editor.getData();
+      });
+    }
+
+    // Capture phase: runs before per-form submit listeners (e.g. the lesson
+    // form's XHR handler) build their FormData.
+    document.addEventListener("submit", syncEditors, true);
+
+    textareas.forEach(function (textarea) {
+      ClassicEditor.create(textarea, {
+        toolbar: {
+          items: [
+            "undo", "redo",
+            "|", "heading",
+            "|", "bold", "italic",
+            "|", "bulletedList", "numberedList",
+            "|", "blockQuote", "link"
+          ],
+          shouldNotGroupWhenFull: true
+        },
+        link: {
+          addTargetToExternalLinks: true,
+          defaultProtocol: "https://"
+        }
+      })
+        .then(function (editor) {
+          pairs.push({ editor: editor, textarea: textarea });
+        })
+        .catch(function (error) {
+          console.error("Rich editor failed to load:", error);
+        });
+    });
+  })();
+</script>

@@ -137,72 +137,76 @@
 {% endif %}
 
 <!-- Courses -->
-<h2 class="mt-10 text-lg font-bold">Your Courses</h2>
-{% if courses %}
-  <!-- Mobile: stacked cards with full-width actions -->
-  <div class="mt-4 space-y-3 md:hidden">
-    {% for course in courses %}
-      <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate font-semibold text-gray-900">{{ course.title }}</p>
-            <p class="mt-1 text-xs text-gray-500">{{ course.price|ghs }}</p>
-          </div>
-          <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold
-            {% if course.status == 'Published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
-            {{ course.get_status_display }}
-          </span>
-        </div>
-        <div class="mt-3 grid grid-cols-1 gap-2 text-xs font-semibold">
-          <a href="{% url 'courses:course_manage' course.slug %}" class="rounded-lg bg-brand px-3 py-2 text-center text-white hover:bg-brand-dark">Manage</a>
-          <a href="{% url 'courses:course_update' course.slug %}" class="rounded-lg border border-gray-200 px-3 py-2 text-center hover:bg-gray-100">Edit</a>
-          <a href="{% url 'courses:course_delete' course.slug %}" class="rounded-lg border border-red-200 px-3 py-2 text-center text-red-600 hover:bg-red-50">Delete</a>
-        </div>
-      </div>
-    {% endfor %}
+<section class="mt-10">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-bold">Your Courses</h2>
+    {% if courses_count %}
+      <a href="{% url 'courses:creator_courses' %}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        View all courses ({{ courses_count }}) <span aria-hidden="true">→</span>
+      </a>
+    {% endif %}
   </div>
 
-  <!-- Desktop table -->
-  <div class="mt-4 hidden overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm md:block">
-    <table class="w-full min-w-[760px] text-left text-sm">
-      <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-        <tr>
-          <th class="px-4 py-3">Course</th>
-          <th class="px-4 py-3">Price</th>
-          <th class="px-4 py-3">Status</th>
-          <th class="px-4 py-3 text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-100">
-        {% for course in courses %}
-          <tr class="hover:bg-gray-50/60">
-            <td class="px-4 py-3 font-semibold">{{ course.title }}</td>
-            <td class="px-4 py-3 whitespace-nowrap">{{ course.price|ghs }}</td>
-            <td class="px-4 py-3">
-              <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold
-                {% if course.status == 'Published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
-                {{ course.status }}
+  {% if recent_courses %}
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for course in recent_courses %}
+        <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+          <a href="{% url 'courses:course_manage' course.slug %}"
+             class="group relative block aspect-video overflow-hidden bg-gradient-to-br from-brand to-brand-light">
+            {% if course.cover_image %}
+              <img src="{{ course.cover_image.url }}" alt="{{ course.title }}"
+                   class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+            {% else %}
+              <span class="flex h-full w-full items-center justify-center font-display text-3xl font-extrabold text-white/50" aria-hidden="true">
+                {{ course.title|slice:":2"|upper }}
               </span>
-            </td>
-            <td class="px-4 py-3 text-right text-xs font-medium">
-              <div class="flex justify-end gap-1.5">
-                <a href="{% url 'courses:course_manage' course.slug %}" class="whitespace-nowrap rounded-md bg-brand px-3 py-1.5 text-white hover:bg-brand-dark">Manage</a>
-                <a href="{% url 'courses:course_update' course.slug %}" class="whitespace-nowrap rounded-md border border-gray-200 px-3 py-1.5 hover:bg-gray-100">Edit</a>
-                <a href="{% url 'courses:course_delete' course.slug %}" class="whitespace-nowrap rounded-md border border-red-200 px-3 py-1.5 text-red-600 hover:bg-red-50">Delete</a>
+            {% endif %}
+            <span class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm
+              {% if course.status == 'Published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
+              {{ course.get_status_display }}
+            </span>
+          </a>
+
+          <div class="flex flex-1 flex-col p-4">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="min-w-0 text-sm font-bold leading-snug text-gray-900">
+                <a href="{% url 'courses:course_manage' course.slug %}" class="hover:text-brand">{{ course.title }}</a>
+              </h3>
+              {% if course.is_on_promo %}
+                <span class="shrink-0 text-right text-xs font-bold leading-tight text-ghred">{{ course.price|ghs }}<span class="block text-[10px] font-semibold text-gray-400 line-through">{{ course.original_price|ghs }}</span></span>
+              {% elif course.price == 0 %}
+                <span class="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">Free</span>
+              {% else %}
+                <span class="shrink-0 rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-extrabold text-gray-900">{{ course.price|ghs }}</span>
+              {% endif %}
+            </div>
+            {% if course.summary %}
+              <p class="mt-1 line-clamp-2 text-xs text-gray-500">{{ course.summary }}</p>
+            {% endif %}
+            <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+              <span class="inline-flex items-center gap-1">{% icon "book-open" "h-3.5 w-3.5 text-brand" %} {{ course.modules }} module{{ course.modules|pluralize }}</span>
+              <span class="inline-flex items-center gap-1">{% icon "play" "h-3.5 w-3.5 text-brand" %} {{ course.lessons }} lesson{{ course.lessons|pluralize }}</span>
+              <span class="inline-flex items-center gap-1">{% icon "users" "h-3.5 w-3.5 text-brand" %} {{ course.learners }} student{{ course.learners|pluralize }}</span>
+            </div>
+            <div class="mt-4 space-y-2 text-xs font-semibold">
+              <a href="{% url 'courses:course_manage' course.slug %}" class="block rounded-lg bg-brand px-3 py-2 text-center text-white transition hover:bg-brand-dark">Manage</a>
+              <div class="grid grid-cols-2 gap-2">
+                <a href="{% url 'courses:course_update' course.slug %}" class="rounded-lg border border-gray-200 px-3 py-2 text-center text-gray-700 transition hover:bg-gray-50">Edit</a>
+                <a href="{% url 'courses:course_delete' course.slug %}" class="rounded-lg border border-red-200 px-3 py-2 text-center text-red-600 transition hover:bg-red-50">Delete</a>
               </div>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% else %}
-  <div class="mt-4 rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
-    <p class="font-semibold text-gray-700">No courses yet</p>
-    <p class="mt-1 text-sm">Teach what you know. Your students will make payment via mobile money or local banks.</p>
-    <a href="{% url 'courses:course_create' %}" class="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">Create your First Course</a>
-  </div>
-{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="mt-4 rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">
+      <p class="font-semibold text-gray-700">No courses yet</p>
+      <p class="mt-1 text-sm">Teach what you know. Your students will make payment via mobile money or local banks.</p>
+      <a href="{% url 'courses:course_create' %}" class="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">Create your First Course</a>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}
 
 {% block scripts %}

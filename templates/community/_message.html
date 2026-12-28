@@ -1,0 +1,150 @@
+{% load extras community_extras %}
+{% with own=message.author_id|is_same_user:user.id %}
+<article id="message-{{ message.id }}"
+         class="chat-msg group flex items-end gap-2 sm:gap-2.5 {% if own %}justify-end{% endif %}"
+         data-message-id="{{ message.id }}"
+         data-day="{{ message.created|date:'Y-m-d' }}"
+         data-author-id="{{ message.author_id }}">
+  {% if not own %}
+    <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold text-[11px] font-bold text-gray-900 shadow-sm ring-2 ring-white">
+      {% if message.author.avatar_url %}
+        <img src="{{ message.author.avatar_url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+      {% else %}
+        <span>{{ message.author.initial }}</span>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="flex min-w-0 max-w-[86%] flex-col {% if own %}items-end{% else %}items-start{% endif %} sm:max-w-[76%]">
+    <div class="js-msg-meta mb-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] text-gray-500 {% if own %}justify-end{% else %}justify-start{% endif %}">
+      {% if not own %}
+        <span class="font-semibold text-gray-700">{{ message.author.full_name|default:message.author.email }}</span>
+        {% if message.author_id == course.creator_id %}
+          <span class="inline-flex items-center gap-0.5 rounded-full bg-brand/10 px-1.5 py-0.5 text-[10px] font-bold text-brand">{% icon "graduation-cap" "h-3 w-3" %}Creator</span>
+        {% endif %}
+      {% endif %}
+      {% if message.is_pinned %}
+        <span class="js-pin-badge inline-flex items-center gap-0.5 rounded-full bg-gold/25 px-1.5 py-0.5 text-[10px] font-bold text-gray-700">{% icon "pin" "h-3 w-3" %}Pinned</span>
+      {% endif %}
+      <time datetime="{{ message.created|date:'c' }}" title="{{ message.created|date:'d M Y, H:i' }}">{{ message.created|date:"H:i" }}</time>
+    </div>
+
+    <div class="chat-bubble relative max-w-full rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm {% if own %}rounded-br-md bg-brand text-white{% else %}rounded-bl-md border border-gray-100 bg-white text-gray-800{% endif %}">
+      {% if message.review %}
+        <span class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-gray-900">{% icon "star" "h-3 w-3" %}{{ message.review.rating }}/5 course review</span>
+      {% endif %}
+
+      {% if message.reply_to %}
+        <div class="mb-2 flex max-w-full flex-col gap-0.5 rounded-xl border-l-2 px-2.5 py-1.5 text-xs {% if own %}border-white/60 bg-white/15{% else %}border-brand bg-brand-50 text-gray-600{% endif %}">
+          <span class="font-semibold {% if own %}text-white{% else %}text-brand{% endif %}">{{ message.reply_to.author.full_name|default:message.reply_to.author.email }}</span>
+          <span class="line-clamp-2 break-words {% if own %}text-white/80{% else %}text-gray-500{% endif %}">
+            {% if message.reply_to.body %}
+              {{ message.reply_to.body|truncatechars:140 }}
+            {% elif message.reply_to.gif_url %}
+              {% icon "image" "h-3 w-3" %} GIF
+            {% else %}
+              {% icon "paperclip" "h-3 w-3" %} {{ message.reply_to.attachment_filename|default:"Attachment" }}
+            {% endif %}
+          </span>
+        </div>
+      {% endif %}
+
+      {% if message.title %}<p class="font-bold">{{ message.title }}</p>{% endif %}
+
+      {% if message.body %}
+        <p class="chat-text whitespace-pre-line break-words [overflow-wrap:anywhere] {% if message.is_emoji_only %}text-2xl leading-snug{% endif %}">{{ message.body|chat_text }}</p>
+      {% endif %}
+
+      {% if message.kind == "gif" %}
+        <a href="{{ message.gif_url }}" target="_blank" rel="noopener noreferrer" class="mt-1.5 block overflow-hidden rounded-xl">
+          <img src="{{ message.gif_url }}" alt="GIF" loading="lazy" class="max-h-64 w-auto max-w-full rounded-xl object-contain">
+        </a>
+      {% elif message.is_image %}
+        <a href="{{ message.attachment.url }}" target="_blank" rel="noopener noreferrer" class="mt-1.5 block overflow-hidden rounded-xl">
+          <img src="{{ message.attachment.url }}" alt="{{ message.attachment_filename }}" loading="lazy" class="max-h-72 w-auto max-w-full rounded-xl object-cover">
+        </a>
+      {% elif message.is_video %}
+        <video controls preload="metadata" class="mt-1.5 max-h-72 w-full max-w-sm rounded-xl bg-black">
+          <source src="{{ message.attachment.url }}">
+          Your browser can't play this video. <a href="{{ message.attachment.url }}" download>Download it</a>.
+        </video>
+      {% elif message.is_audio %}
+        <audio controls preload="metadata" class="mt-1.5 w-full min-w-[200px] max-w-xs">
+          <source src="{{ message.attachment.url }}">
+        </audio>
+        <p class="mt-1 flex items-center gap-1 text-[11px] opacity-80">{% icon "headphones" "h-3 w-3" %}{{ message.attachment_filename }}</p>
+      {% elif message.attachment %}
+        <a href="{{ message.attachment.url }}" download class="mt-1.5 flex items-center gap-2.5 rounded-xl p-2.5 transition {% if own %}bg-white/15 hover:bg-white/25{% else %}border border-gray-200 bg-gray-50 hover:bg-gray-100{% endif %}">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {% if own %}bg-white/20 text-white{% else %}bg-brand/10 text-brand{% endif %}">{% icon "file" "h-5 w-5" %}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-xs font-semibold">{{ message.attachment_filename }}</span>
+            <span class="block text-[11px] opacity-70">{{ message.attachment_size_label }}</span>
+          </span>
+          <span class="shrink-0">{% icon "download" "h-4 w-4" %}</span>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="mt-1 flex flex-wrap items-center gap-1 {% if own %}justify-end{% else %}justify-start{% endif %}">
+      <form method="post" action="{% url 'community:message_toggle_like' course.slug message.id %}" class="js-like-form">
+        {% csrf_token %}
+        <button type="submit"
+                class="js-like-btn inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition {% if message.id in liked_ids %}border-red-200 bg-red-50 text-red-600{% else %}border-gray-200 bg-white text-gray-500 hover:border-red-200 hover:text-red-600{% endif %}"
+                data-liked="{% if message.id in liked_ids %}1{% else %}0{% endif %}"
+                aria-pressed="{% if message.id in liked_ids %}true{% else %}false{% endif %}"
+                aria-label="Like message">
+          <span class="js-heart-filled {% if message.id not in liked_ids %}hidden{% endif %}">{% icon "heart" "h-3.5 w-3.5" %}</span>
+          <span class="js-heart-outline {% if message.id in liked_ids %}hidden{% endif %}">{% icon "heart-outline" "h-3.5 w-3.5" %}</span>
+          <span class="js-like-count">{{ message.like_count }}</span>
+        </button>
+      </form>
+
+      <button type="button"
+              class="js-reply-btn inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 transition hover:border-brand/30 hover:text-brand sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              data-id="{{ message.id }}"
+              data-author="{{ message.author.full_name|default:message.author.email }}"
+              data-snippet="{% if message.body %}{{ message.body|truncatechars:120 }}{% elif message.gif_url %}GIF{% else %}{{ message.attachment_filename|default:'Attachment' }}{% endif %}"
+              title="Reply"
+              aria-label="Reply to {{ message.author.full_name|default:message.author.email }}">
+        {% icon "reply" "h-3.5 w-3.5" %}
+      </button>
+
+      {% if is_creator %}
+        <form method="post" action="{% url 'community:message_toggle_pin' course.slug message.id %}" class="js-pin-form">
+          {% csrf_token %}
+          <button type="submit"
+                  class="js-pin-btn inline-flex h-6 w-6 items-center justify-center rounded-full border transition {% if message.is_pinned %}border-gold bg-gold text-gray-900{% else %}border-gray-200 bg-white text-gray-400 hover:border-gold hover:text-gray-700{% endif %} sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  data-pinned="{% if message.is_pinned %}1{% else %}0{% endif %}"
+                  title="{% if message.is_pinned %}Unpin message{% else %}Pin message{% endif %}"
+                  aria-label="{% if message.is_pinned %}Unpin message{% else %}Pin message{% endif %}"
+                  aria-pressed="{% if message.is_pinned %}true{% else %}false{% endif %}">
+            {% icon "pin" "h-3 w-3" %}
+          </button>
+        </form>
+      {% endif %}
+
+      {% if not message.review %}
+        {% if own or is_creator %}
+          <button type="button"
+                  class="js-delete-btn inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  data-url="{% url 'community:message_delete' course.slug message.id %}"
+                  title="Delete message"
+                  aria-label="Delete message">
+            {% icon "trash" "h-3 w-3" %}
+          </button>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if own %}
+    <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-dark text-[11px] font-bold text-white shadow-sm ring-2 ring-white">
+      {% if message.author.avatar_url %}
+        <img src="{{ message.author.avatar_url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+      {% else %}
+        <span>{{ message.author.initial }}</span>
+      {% endif %}
+    </div>
+  {% endif %}
+</article>
+{% endwith %}

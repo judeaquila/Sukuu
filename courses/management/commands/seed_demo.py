@@ -7,12 +7,12 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from accounts.models import CreatorProfile, User
-from community.models import Comment, Post
+from community.models import Message
 from courses.models import Course, Enrollment, Lesson, Module
 
 
 class Command(BaseCommand):
-    help = "Seed demo creators, courses, lessons, a student and a community post."
+    help = "Seed demo creators, courses, lessons, a student and community messages."
 
     def add_arguments(self, parser):
         parser.add_argument("--admin-password", default="admin123")
@@ -150,10 +150,10 @@ class Command(BaseCommand):
             defaults={"is_active": True, "source": "admin"},
         )
 
-        # A few seeded community posts on the first course
+        # A few seeded community chat messages on the first course
         community = courses[0].community if hasattr(courses[0], "community") else None
-        if community and not community.posts.exists():
-            welcome = Post.objects.create(
+        if community and not community.messages.exists():
+            welcome = Message.objects.create(
                 community=community,
                 author=kojo,
                 title="Akwaaba! Read this first",
@@ -166,15 +166,18 @@ class Command(BaseCommand):
                 ),
                 is_pinned=True,
             )
-            Comment.objects.create(
-                post=welcome, author=kwame, body="Done with setup already — the broadcast trick is gold!"
+            Message.objects.create(
+                community=community,
+                author=kwame,
+                body="Done with setup already — the broadcast trick is gold!",
+                reply_to=welcome,
             )
-            Post.objects.create(
+            Message.objects.create(
                 community=community,
                 author=kwame,
                 title="My first sale after 2 days",
                 body="I followed the catalog cheat sheet and closed my first customer in Shai-Osudoku. Medaase, Kojo!",
             )
 
-        self.stdout.write(self.style.SUCCESS(f"Seeded {len(courses)} courses, student demo & community posts."))
+        self.stdout.write(self.style.SUCCESS(f"Seeded {len(courses)} courses, student demo & community messages."))
         self.stdout.write("Logins: creators kojo@creator.gh, ama@creator.gh; student kwame@student.gh; password: pass1234")
